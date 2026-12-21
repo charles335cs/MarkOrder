@@ -17,13 +17,15 @@
 
 ## 可视化示例
 
-| 示例 | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 |
-| :--- | :---: | :---: | :---: |
-| **monarch-1** | <img src="examples/test/monarch-1.png" width="196" alt="双水印图 · monarch-1"> | <img src="examples/reference/monarch-1/first.png" width="196" alt="先嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/second.png" width="196" alt="后嵌入 · monarch-1"> |
-| **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="196" alt="双水印图 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="196" alt="先嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="196" alt="后嵌入 · lighthouse-1"> |
-| **fox-1** | <img src="examples/test/fox-1.png" width="196" alt="双水印图 · fox-1"> | <img src="examples/reference/fox-1/first.png" width="196" alt="先嵌入 · fox-1"> | <img src="examples/reference/fox-1/second.png" width="196" alt="后嵌入 · fox-1"> |
+| 示例 | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
+| :--- | :---: | :---: | :---: | :---: |
+| **monarch-1** | <img src="examples/test/monarch-1.png" width="160" alt="双水印图 · monarch-1"> | <img src="examples/reference/monarch-1/first.png" width="160" alt="先嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/second.png" width="160" alt="后嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/change.png" width="160" alt="残差变化 · monarch-1"> |
+| **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="160" alt="双水印图 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="160" alt="先嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="160" alt="后嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/change.png" width="160" alt="残差变化 · lighthouse-1"> |
+| **fox-1** | <img src="examples/test/fox-1.png" width="160" alt="双水印图 · fox-1"> | <img src="examples/reference/fox-1/first.png" width="160" alt="先嵌入 · fox-1"> | <img src="examples/reference/fox-1/second.png" width="160" alt="后嵌入 · fox-1"> | <img src="examples/reference/fox-1/change.png" width="160" alt="残差变化 · fox-1"> |
 
-每行的两张热图使用同一色阶。两个估计共享总残差，视觉上可能很相似。评测使用保留了正负号和 RGB 通道的数值数组。这里的公开示例独立于下方的基准测试。
+每行的两张残差图共用色阶。**残差变化**显示两次预测残差在 RGB 三个通道上的平均绝对差。每张变化图单独设置色阶，越亮表示该处差异越大。
+
+评测使用保留正负号的 RGB 残差数组。公开示例独立于下方的基准测试。
 
 [全部六个示例和实际嵌入顺序](examples/README.md) · [示例清单](examples/test.csv) · [参考热图](examples/reference)
 
