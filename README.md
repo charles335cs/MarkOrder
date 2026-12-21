@@ -22,6 +22,18 @@ Alice publishes a photo with watermark A. Bob adds watermark B and reposts the p
 
 **MarkOrder** estimates two watermark residuals in embedding order from one **256 × 256 RGB image**. It needs no original image, algorithm names, messages or decoders.
 
+## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">Pipeline
+
+The cross-attention decoder combines DINOv3 features with pixel cues to estimate the total residual *C*. MarkOrder then uses local contrast and image statistics to estimate *Δ*, the second residual minus the first.
+
+<p align="center">
+  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder combines the total residual C and the estimated difference Δ to obtain the first residual (C − Δ) / 2 and the second residual (C + Δ) / 2."></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/pipeline.pdf">View vector PDF</a> &nbsp;·&nbsp; <a href="docs/evaluation.md#what-the-model-estimates">How to interpret the residuals</a>
+</p>
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |

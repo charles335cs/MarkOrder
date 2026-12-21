@@ -22,6 +22,18 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
 
 **MarkOrder** 只需一张 **256 × 256 的 RGB 双水印图像**，即可按先后顺序估计两次嵌入分别造成的像素变化。模型输出两组有符号的 RGB 残差，推理时无需原图、水印算法名、嵌入消息或解码器。
 
+## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">模型流程
+
+交叉注意力解码器融合 DINOv3 特征和像素线索，估计总残差 *C*。随后，MarkOrder 结合局部对比度和图像统计特征，估计两次嵌入造成的像素变化之差 *Δ*。
+
+<p align="center">
+  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder 根据总残差 C 和估计的差值 Δ，分别计算第一次嵌入的残差 (C − Δ) / 2 和第二次嵌入的残差 (C + Δ) / 2。"></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/pipeline.pdf">查看矢量 PDF</a> &nbsp;·&nbsp; <a href="docs/evaluation.md#what-the-model-estimates">如何解读残差</a>
+</p>
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">可视化示例
 
 | 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
