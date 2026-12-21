@@ -17,7 +17,7 @@
 
 ## 可视化示例
 
-| 示例 | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
+| 示例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
 | :--- | :---: | :---: | :---: | :---: |
 | **monarch-1** | <img src="examples/test/monarch-1.png" width="160" alt="双水印图 · monarch-1"> | <img src="examples/reference/monarch-1/first.png" width="160" alt="先嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/second.png" width="160" alt="后嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/change.png" width="160" alt="残差变化 · monarch-1"> |
 | **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="160" alt="双水印图 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="160" alt="先嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="160" alt="后嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/change.png" width="160" alt="残差变化 · lighthouse-1"> |

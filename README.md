@@ -17,7 +17,7 @@ On the same 512 photographs, order accuracy is **92.90%** when both watermarking
 
 ## Visual samples
 
-| Example | Input image | First residual | Second residual | Residual change |
+| Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |
 | **monarch-1** | <img src="examples/test/monarch-1.png" width="160" alt="Final image · monarch-1"> | <img src="examples/reference/monarch-1/first.png" width="160" alt="First residual · monarch-1"> | <img src="examples/reference/monarch-1/second.png" width="160" alt="Second residual · monarch-1"> | <img src="examples/reference/monarch-1/change.png" width="160" alt="Residual change · monarch-1"> |
 | **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="160" alt="Final image · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="160" alt="First residual · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="160" alt="Second residual · lighthouse-1"> | <img src="examples/reference/lighthouse-1/change.png" width="160" alt="Residual change · lighthouse-1"> |
