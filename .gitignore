@@ -1,0 +1,29 @@
+# Generated outputs and locally downloaded checkpoints
+/runs/
+/dist/
+/weights/*
+!/weights/README.md
+*.zip
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+*.ckpt
+*.safetensors
+*.log
+
+# Python and editor state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
