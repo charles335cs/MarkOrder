@@ -1,0 +1,7 @@
+id,image,original,intermediate,first,second
+monarch-1,test/monarch-1.png,original/monarch.png,intermediate/monarch-1.png,SepMark,TrustMark
+monarch-2,test/monarch-2.png,original/monarch.png,intermediate/monarch-2.png,TrustMark,SepMark
+lighthouse-1,test/lighthouse-1.png,original/lighthouse.png,intermediate/lighthouse-1.png,MBRS,DWTDCT
+lighthouse-2,test/lighthouse-2.png,original/lighthouse.png,intermediate/lighthouse-2.png,DWTDCT,MBRS
+fox-1,test/fox-1.png,original/fox.png,intermediate/fox-1.png,RivaGan,SepMark
+fox-2,test/fox-2.png,original/fox.png,intermediate/fox-2.png,SepMark,RivaGan
