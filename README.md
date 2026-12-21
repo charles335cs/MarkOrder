@@ -13,7 +13,7 @@
 
 Can we tell which watermark came first when both methods are unknown? **MarkOrder** estimates the signed RGB change from each embedding, in chronological order. The only input is the final **256 × 256 RGB image**. The model runs without algorithm names, original or intermediate images, payloads or watermark decoders.
 
-On the same 512 held-out photographs, order accuracy is **92.90%** when both watermarking methods were seen during training and **72.14%** when both were unseen. We measure order by comparing the predicted residuals with the true embedding changes. The model does not predict method names.
+On the same 512 photographs, order accuracy is **92.90%** when both watermarking methods were seen during training and **72.14%** when both were unseen. We measure order by comparing the predicted residuals with the true embedding changes. The model does not predict method names.
 
 ## Visual samples
 
@@ -77,5 +77,3 @@ python tools/summarize.py --by direction
 ```
 
 The first two commands run and score the six examples. The remaining commands rebuild the benchmark summaries from the published margins. Only evaluation needs the original and intermediate images. See [Python inference and custom manifests](docs/evaluation.md) for details.
-
-This release contains inference and evaluation code, pretrained weights and sample data. It excludes training code. MarkOrder uses [DINOv3](https://github.com/facebookresearch/dinov3) under the [DINOv3 license](LICENSES/DINOv3.md).
