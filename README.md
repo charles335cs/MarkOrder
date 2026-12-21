@@ -67,6 +67,17 @@ with np.load("runs/first/residuals.npz") as data:
     print(first.shape, second.shape)
 ```
 
+### Install the command-line tool
+
+To use MarkOrder outside this repository, run `python -m pip install .` from the project root. The installed commands accept paths to your own images and manifests.
+
+```bash
+markorder download
+markorder infer --image photo.png --output runs/photo
+```
+
+If you already downloaded the checkpoint with the scripts above, pass its absolute path with `--weights` or set `MARKORDER_WEIGHTS` to reuse it. See [weight locations](weights/README.md) and the [Python API](docs/evaluation.md#python-api).
+
 ### Run the examples and inspect the benchmark
 
 ```bash

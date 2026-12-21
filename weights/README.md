@@ -4,6 +4,17 @@
 
 One checkpoint contains the frozen DINOv3 ViT-B/16 backbone, the detail encoder and fusion decoder, local response coefficients, and the statistical calibration dictionary and filters. All watermark pairs use this checkpoint. Once installed, it works offline.
 
+## Checkpoint locations
+
+The installed `markorder download` command uses `~/.cache/markorder/markorder.pt` by default and respects `XDG_CACHE_HOME`. The scripts in a source checkout use `weights/markorder.pt`. Set `MARKORDER_WEIGHTS` to an absolute file path to share a checkpoint between the two. An explicit `--weights` argument takes precedence over both defaults.
+
+```bash
+markorder download --archive markorder-weights.zip --weights /path/to/markorder.pt
+markorder verify --weights /path/to/markorder.pt
+```
+
+## Repository scripts
+
 From the repository root, run
 
 ```bash

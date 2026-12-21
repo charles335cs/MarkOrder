@@ -1,6 +1,9 @@
 # Generated outputs and locally downloaded checkpoints
 /runs/
 /dist/
+/build/
+*.whl
+*.tar.gz
 /weights/*
 !/weights/README.md
 *.zip

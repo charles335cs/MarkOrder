@@ -1,0 +1,105 @@
+"""Offline packaging, checkpoint and CLI tests."""
+
+import contextlib
+import hashlib
+import io
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from markorder import download_weights, verify_weights, weights
+from markorder.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackageTests(unittest.TestCase):
+    def test_help_needs_no_third_party_imports(self):
+        result = subprocess.run(
+            [sys.executable, "-S", "-m", "markorder", "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for command in ("download", "verify", "infer", "evaluate", "summarize"):
+            self.assertIn(command, result.stdout)
+
+    def test_configured_weights_and_explicit_override(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env_file = Path(folder) / "configured.pt"
+            other = Path(folder) / "explicit.pt"
+            with patch.dict(os.environ, {"MARKORDER_WEIGHTS": str(env_file)}):
+                self.assertEqual(weights.default_path(), env_file)
+                with self.assertRaises(FileNotFoundError) as result:
+                    verify_weights(other)
+                self.assertIn(str(other), str(result.exception))
+
+    def test_installed_cache_location(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with (
+                patch.object(
+                    weights, "__file__", str(root / "site" / "markorder" / "weights.py")
+                ),
+                patch.dict(
+                    os.environ, {"MARKORDER_WEIGHTS": "", "XDG_CACHE_HOME": folder}
+                ),
+            ):
+                self.assertEqual(
+                    weights.default_path(), root / "markorder" / "markorder.pt"
+                )
+
+    def test_offline_install_then_reuse(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "input.zip"
+            checkpoint = root / "local" / "model.pt"
+            data = b"test payload"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("weights/markorder.pt", data)
+                z.writestr("LICENSES/notice.txt", "notice")
+            with (
+                patch.object(
+                    weights,
+                    "ZIP_CHECKSUM",
+                    hashlib.sha256(archive.read_bytes()).hexdigest(),
+                ),
+                patch.object(weights, "SIZE", len(data)),
+                patch.object(weights, "CHECKSUM", hashlib.sha256(data).hexdigest()),
+                patch.object(
+                    weights, "_download", side_effect=AssertionError("offline")
+                ),
+            ):
+                self.assertEqual(
+                    download_weights(archive, weights=checkpoint), checkpoint
+                )
+                self.assertEqual(list(checkpoint.parent.iterdir()), [checkpoint])
+                self.assertEqual(download_weights(weights=checkpoint), checkpoint)
+                self.assertEqual(verify_weights(checkpoint).read_bytes(), data)
+                checkpoint.write_bytes(b"x" * len(data))
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    download_weights(archive, weights=checkpoint)
+                self.assertEqual(checkpoint.read_bytes(), b"x" * len(data))
+
+    def test_bad_archive_leaves_no_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "bad.zip"
+            output = Path(folder) / "model.pt"
+            archive.write_bytes(b"invalid")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                download_weights(archive, weights=output)
+            self.assertFalse(output.exists())
+
+    def test_summary_command(self):
+        capture = io.StringIO()
+        csv_path = ROOT / "results" / "per_image.csv"
+        with contextlib.redirect_stdout(capture):
+            main(["summarize", "--csv", str(csv_path)])
+        self.assertIn("92.90%", capture.getvalue())
+        self.assertIn("72.14%", capture.getvalue())

@@ -67,6 +67,17 @@ with np.load("runs/first/residuals.npz") as data:
     print(first.shape, second.shape)
 ```
 
+### 安装命令行工具
+
+在仓库根目录运行 `python -m pip install .`，即可在其他目录使用 MarkOrder。把下面的 `photo.png` 换成待测图片的路径。
+
+```bash
+markorder download
+markorder infer --image photo.png --output runs/photo
+```
+
+如果已通过上面的脚本下载权重，可以跳过下载，在推理时用 `--weights` 指定权重文件的绝对路径，或设置环境变量 `MARKORDER_WEIGHTS`。详见[权重路径](weights/README.md)和 [Python 调用](docs/evaluation.md#python-api)。
+
 ### 运行全部示例和复核基准结果
 
 ```bash

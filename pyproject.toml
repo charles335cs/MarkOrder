@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "markorder"
+version = "0.1.0"
+description = "Estimate the ordered residuals of two watermarks from a single image."
+readme = "README.pypi.md"
+requires-python = ">=3.10"
+license-files = ["LICENSES/DINOv3.md"]
+authors = [{name = "charles335cs"}]
+keywords = ["watermarking", "image-forensics", "computer-vision", "pytorch"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/charles335cs/MarkOrder"
+Documentation = "https://github.com/charles335cs/MarkOrder/blob/main/docs/evaluation.md"
+Examples = "https://github.com/charles335cs/MarkOrder/tree/main/examples"
+Weights = "https://github.com/charles335cs/MarkOrder/releases/tag/weights"
+Issues = "https://github.com/charles335cs/MarkOrder/issues"
+
+[project.scripts]
+markorder = "markorder.cli:main"
+
+[tool.setuptools]
+packages = ["markorder"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

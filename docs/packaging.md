@@ -1,0 +1,28 @@
+# Building the Python package
+
+Run the following from a clean checkout. The package name and distribution version live in [pyproject.toml](../pyproject.toml). Runtime dependencies come from [requirements.txt](../requirements.txt). [README.pypi.md](../README.pypi.md) supplies the project description with absolute links.
+
+~~~sh
+python -m pip install -r requirements.txt
+python -m pip install --upgrade build twine
+python -m unittest discover -s tests
+python -m build
+python -m twine check --strict dist/*
+~~~
+
+Use a fresh output directory for every build. The build produces a source distribution and a universal Python wheel. The checkpoint stays on [GitHub Releases](https://github.com/charles335cs/MarkOrder/releases/tag/weights). Both distributions include the DINOv3 license.
+
+## Check the installation
+
+In a separate virtual environment, replace the wheel path with the exact file from `dist`. Run the following outside the checkout with an original 256 × 256 RGB PNG.
+
+~~~sh
+python -m pip install /path/to/wheel.whl
+python -m pip check
+python -m markorder --help
+markorder download
+markorder verify
+markorder infer --image photo.png --output runs/smoke
+~~~
+
+Check that the output includes `first.png`, `second.png` and `residuals.npz`. To test the source distribution, repeat in another clean environment with the source archive. Building and checking the package do not publish anything. See the [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/) for release instructions.

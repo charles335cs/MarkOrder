@@ -35,6 +35,18 @@ For display we average absolute values across channels, apply a 3 × 3 average p
 
 ## Python API
 
+The file interface uses the same input checks as the CLI. Download the checkpoint once and reuse the model for multiple images.
+
+~~~python
+from markorder import download_weights, load_model
+
+model = load_model(download_weights(), device="auto")
+first, second = model.predict("examples/test/monarch-1.png")
+assert first.shape == second.shape == (3, 256, 256)
+~~~
+
+For tensor batches, use the lower-level interface.
+
 ~~~python
 from pathlib import Path
 import torch

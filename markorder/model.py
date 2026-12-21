@@ -9,7 +9,7 @@ from .encoder import Encoder
 from .local import local_contrast
 from .operators import proj, rms, unit
 from .statistics import bank
-from .weights import DEFAULT, verify
+from .weights import verify
 
 
 class MarkOrder(nn.Module):
@@ -45,8 +45,15 @@ class MarkOrder(nn.Module):
         delta = unit(proj(total, direction)) * rms(total) * 0.09
         return torch.stack([0.5 * (total - delta), 0.5 * (total + delta)], dim=1)
 
+    def predict(self, image):
+        """Read one unmodified RGB image and return [2, 3, 256, 256] on the model device."""
+        from .images import read_rgb
 
-def load_model(weights=DEFAULT, device="auto"):
+        rgb = read_rgb(image).unsqueeze(0).to(self.profile.device)
+        return self(rgb)[0]
+
+
+def load_model(weights=None, device="auto"):
     """Load only the verified checkpoint. No network access is needed."""
     if str(device) == "auto":
         device = (
