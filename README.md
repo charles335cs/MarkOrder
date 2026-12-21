@@ -1,21 +1,20 @@
-<h1 align="center">MarkOrder</h1>
-
-<p align="center"><strong>Estimating the embedding order of two watermarks from a single image</strong></p>
-
 <p align="center">
-  <a href="README.zh-CN.md">中文</a> ·
-  <a href="#visual-samples">Visual samples</a> ·
-  <a href="#results">Results</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="weights/README.md">Model weights</a> ·
-  <a href="docs/evaluation.md">Python API</a>
+  <img src="docs/assets/markorder.svg" alt="MarkOrder" width="100%">
 </p>
 
-Can we tell which watermark came first when both methods are unknown? **MarkOrder** estimates the signed RGB change from each embedding, in chronological order. The only input is the final **256 × 256 RGB image**. The model runs without algorithm names, original or intermediate images, payloads or watermark decoders.
+<p align="center"><strong>Which watermark was embedded first?</strong></p>
 
-On the same 512 photographs, order accuracy is **92.90%** when both watermarking methods were seen during training and **72.14%** when both were unseen. We measure order by comparing the predicted residuals with the true embedding changes. The model does not predict method names.
+<p align="center">
+  <a href="#quick-start"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Quick&nbsp;start</strong></a>&emsp;
+  <a href="https://pypi.org/project/markorder/"><img src="docs/assets/package.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>PyPI</strong></a>&emsp;
+  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/weights"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Model&nbsp;weights</strong></a>&emsp;
+  <a href="docs/evaluation.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python&nbsp;API</strong></a>&emsp;
+  <a href="README.zh-CN.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>简体中文</strong></a>
+</p>
 
-## Visual samples
+**MarkOrder** estimates two watermark residuals in embedding order from one **256 × 256 RGB image**. It needs no original image, algorithm names, messages or decoders.
+
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |
@@ -23,31 +22,66 @@ On the same 512 photographs, order accuracy is **92.90%** when both watermarking
 | **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="160" alt="Final image · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="160" alt="First residual · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="160" alt="Second residual · lighthouse-1"> | <img src="examples/reference/lighthouse-1/change.png" width="160" alt="Residual change · lighthouse-1"> |
 | **fox-1** | <img src="examples/test/fox-1.png" width="160" alt="Final image · fox-1"> | <img src="examples/reference/fox-1/first.png" width="160" alt="First residual · fox-1"> | <img src="examples/reference/fox-1/second.png" width="160" alt="Second residual · fox-1"> | <img src="examples/reference/fox-1/change.png" width="160" alt="Residual change · fox-1"> |
 
-The first two residual maps in each row share a color scale. **Residual change** shows the mean absolute difference between the two signed estimates across the RGB channels. Each change map has its own scale. Brighter areas show larger differences.
+The first two maps share a color scale. **Residual change** shows the mean absolute RGB difference between the two predictions. Each change map has its own scale. Brighter areas show larger differences.
 
-Scoring uses the signed RGB arrays. These examples are separate from the benchmark.
+[View all six examples and their embedding orders](examples/README.md) · [Sample CSV](examples/test.csv) · [Reference maps](examples/reference)
 
-[All six examples and their recorded orders](examples/README.md) · [Sample manifest](examples/test.csv) · [Reference maps](examples/reference)
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Results
 
-## Results
+We tested both embedding orders for each pair on the same 512 COCO test2017 photographs. One checkpoint handles all 21 pairs. The public examples above are separate from this benchmark.
 
-One checkpoint was evaluated on both orders of every pair. The same 512 COCO test2017 host images were held out from model development in both groups.
+| Watermark methods | Pairs | Test images | Order accuracy ↑ |
+| :--- | ---: | ---: | :--- |
+| Both seen | 15 | 15,360 | <img src="docs/assets/seen.svg" alt="" width="150">&ensp; **92.90%** |
+| Both unseen | 6 | 6,144 | <img src="docs/assets/unseen.svg" alt="" width="150">&ensp; **72.14%** |
 
-| Watermark methods | Pairs | Final images | Order accuracy ↑ |
-| :--- | ---: | ---: | ---: |
-| Both seen | 15 | 15,360 | **92.90%** |
-| Both unseen | 6 | 6,144 | **72.14%** |
+“Seen” and “unseen” refer to watermarking methods. All 512 test images were held out.
+
+<details>
+<summary><strong>Watermarking methods and scoring</strong></summary>
 
 - **Seen** — CIN, RivaGan, SepMark, StegaStamp, TrustMark, WatermarkAnything
 - **Unseen** — DWTDCT, MBRS, Robust-Wide, VINE
 
-The evaluator compares the average cosine similarity of the two predicted residuals in the recorded order with the similarity after swapping them. An exact tie earns half a point. Accuracy can vary with the embedding direction.
+The evaluator compares the signed residuals with the actual RGB changes using mean cosine similarity. The recorded order earns one point if it scores higher than the swapped order, half a point for a tie and zero otherwise. Accuracy can vary with the embedding direction. The model does not identify the watermarking methods.
+
+</details>
 
 [Benchmark CSV](results/benchmark.csv) · [Per-image margins](results/per_image.csv) · [Evaluation protocol](docs/evaluation.md)
 
-## Quick start
+## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">Quick start
 
-Use Python 3.10+ and a PyTorch build for your device. Inference supports CPU and CUDA with bfloat16. The [model archive](https://github.com/charles335cs/MarkOrder/releases/tag/weights) includes the DINOv3 ViT-B/16 backbone. The installer downloads and verifies the archive once. Inference then works offline.
+Use Python 3.10 or newer and a compatible PyTorch build. Inference runs on CPU or a CUDA device with bfloat16 support.
+
+```bash
+python -m pip install markorder
+markorder download
+markorder infer --image photo.png --output runs/photo
+```
+
+Replace `photo.png` with a native **256 × 256 RGB** image, preferably a lossless PNG. Choose a new output folder for each run. Use `--device cpu` to force CPU inference.
+
+The [model archive](https://github.com/charles335cs/MarkOrder/releases/tag/weights) includes the DINOv3 ViT-B/16 backbone. After the first verified download, inference works offline. [Checkpoint paths and offline installation](weights/README.md)
+
+<details>
+<summary><strong>Read the outputs in Python</strong></summary>
+
+Open `first.png` and `second.png` to inspect the two heatmaps. For numerical comparisons, use the signed float32 arrays in `residuals.npz`. Each has shape `(256, 256, 3)` in RGB pixel units.
+
+```python
+import numpy as np
+
+with np.load("runs/photo/residuals.npz") as data:
+    first, second = data["first"], data["second"]
+    change = np.abs(second - first).mean(axis=-1)
+```
+
+You can also [load the model in Python](docs/evaluation.md#python-api) and call `model.predict("photo.png")` directly.
+
+</details>
+
+<details>
+<summary><strong>Run the six examples from source</strong></summary>
 
 ```bash
 git clone https://github.com/charles335cs/MarkOrder.git
@@ -55,38 +89,25 @@ cd MarkOrder
 python -m pip install -r requirements.txt
 python tools/download_weights.py
 python infer.py --image examples/test/monarch-1.png --output runs/first
-```
-
-Replace the example path with a native 256 × 256 RGB PNG. Choose a new output directory on each run. Add `--device cpu` to force CPU inference.
-
-Open `runs/first/first.png` and `runs/first/second.png` for the visualizations. Read the signed float32 residuals in RGB pixel units from the NPZ file.
-
-```python
-import numpy as np
-
-with np.load("runs/first/residuals.npz") as data:
-    first, second = data["first"], data["second"]
-    print(first.shape, second.shape)
-```
-
-### Install the command-line tool
-
-To use MarkOrder outside this repository, run `python -m pip install .` from the project root. The installed commands accept paths to your own images and manifests.
-
-```bash
-markorder download
-markorder infer --image photo.png --output runs/photo
-```
-
-If you already downloaded the checkpoint with the scripts above, pass its absolute path with `--weights` or set `MARKORDER_WEIGHTS` to reuse it. See [weight locations](weights/README.md) and the [Python API](docs/evaluation.md#python-api).
-
-### Run the examples and inspect the benchmark
-
-```bash
 python infer.py --manifest examples/test.csv --output runs/gallery
 python evaluate.py --predictions runs/gallery
+```
+
+Run `python -m pip install .` from the project root to install the CLI from source. Reuse an existing checkpoint by setting `MARKORDER_WEIGHTS` to its absolute path or passing `--weights` to inference.
+
+</details>
+
+<details>
+<summary><strong>Reproduce the benchmark summaries</strong></summary>
+
+From the repository root, run these commands to summarize the published per-image margins.
+
+```bash
 python tools/summarize.py
+python tools/summarize.py --by pair
 python tools/summarize.py --by direction
 ```
 
-The first two commands run and score the six examples. The remaining commands rebuild the benchmark summaries from the published margins. Only evaluation needs the original and intermediate images. See [Python inference and custom manifests](docs/evaluation.md) for details.
+Scoring new predictions requires the original and intermediate images. See the [custom manifest format](docs/evaluation.md#score-a-new-set).
+
+</details>
