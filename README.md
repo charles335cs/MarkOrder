@@ -12,6 +12,14 @@
   <a href="README.zh-CN.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>简体中文</strong></a>
 </p>
 
+## <img src="docs/assets/problem.svg" alt="" align="absmiddle" width="34">The problem
+
+Alice publishes a photo with watermark A. Bob adds watermark B and reposts the photo. Decoding the repost reveals both watermarks, but their **embedding order** remains unclear.
+
+<p align="center">
+  <a href="docs/assets/introduction.png"><img src="docs/assets/introduction.png" width="100%" alt="Alice embeds a blue droplet watermark in a kingfisher photo. Bob downloads it, adds a red flower watermark and reposts it. Both watermarks decode successfully."></a>
+</p>
+
 **MarkOrder** estimates two watermark residuals in embedding order from one **256 × 256 RGB image**. It needs no original image, algorithm names, messages or decoders.
 
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples

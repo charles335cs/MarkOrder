@@ -12,6 +12,14 @@
   <a href="README.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>English</strong></a>
 </p>
 
+## <img src="docs/assets/problem.svg" alt="" align="absmiddle" width="34">问题说明
+
+Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水印 B 后再次发布。从转发图中可以解码出两枚水印，但仅凭解码结果，无法判断它们的**嵌入顺序**。
+
+<p align="center">
+  <a href="docs/assets/introduction.png"><img src="docs/assets/introduction.png" width="100%" alt="Alice 在翠鸟照片中嵌入蓝色水滴水印。Bob 下载照片，加入红色花朵水印后转发。两枚水印均能成功解码。"></a>
+</p>
+
 **MarkOrder** 只需一张 **256 × 256 的 RGB 双水印图像**，即可按先后顺序估计两次嵌入分别造成的像素变化。模型输出两组有符号的 RGB 残差，推理时无需原图、水印算法名、嵌入消息或解码器。
 
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">可视化示例
