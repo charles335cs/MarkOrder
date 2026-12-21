@@ -1,3 +1,0 @@
-include README.pypi.md requirements.txt
-exclude README.md
-prune tests
