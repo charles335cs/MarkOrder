@@ -31,7 +31,7 @@ The cross-attention decoder combines DINOv3 features with pixel cues to estimate
 </p>
 
 <p align="center">
-  <a href="docs/assets/pipeline.pdf">View vector PDF</a> &nbsp;·&nbsp; <a href="docs/evaluation.md#what-the-model-estimates">How to interpret the residuals</a>
+  <a href="docs/evaluation.md#what-the-model-estimates">How to interpret the residuals</a>
 </p>
 
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples
