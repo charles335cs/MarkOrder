@@ -24,10 +24,10 @@ Alice publishes a photo with watermark A. Bob adds watermark B and reposts the p
 
 ## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">Pipeline
 
-The cross-attention decoder combines DINOv3 features with pixel cues to estimate the total residual *C*. MarkOrder then uses local contrast and image statistics to estimate *Δ*, the second residual minus the first.
+The figure shows how to estimate the intermediate image by subtracting the predicted second residual from the input. The watermark that decodes more accurately on this image is predicted to have come first. The public benchmark scores the two predicted residuals directly against reference residuals.
 
 <p align="center">
-  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder combines the total residual C and the estimated difference Δ to obtain the first residual (C − Δ) / 2 and the second residual (C + Δ) / 2."></a>
+  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder combines DINOv3 features and pixel cues through cross-attention. Local contrast, statistical features and asymmetric interaction analysis guide the second residual estimate. Decoders A and B then score the intermediate image."></a>
 </p>
 
 <p align="center">

@@ -24,10 +24,10 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
 
 ## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">模型流程
 
-交叉注意力解码器融合 DINOv3 特征和像素线索，估计总残差 *C*。随后，MarkOrder 结合局部对比度和图像统计特征，估计两次嵌入造成的像素变化之差 *Δ*。
+图中的流程先从双水印图像中减去第二次嵌入的预测残差，估计第一次嵌入后的中间图像。哪种水印在这张图像上的解码准确率更高，就判定哪种水印先嵌入。仓库中的公开评测则直接比较预测残差与真实残差的匹配程度。
 
 <p align="center">
-  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder 根据总残差 C 和估计的差值 Δ，分别计算第一次嵌入的残差 (C − Δ) / 2 和第二次嵌入的残差 (C + Δ) / 2。"></a>
+  <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder 通过交叉注意力融合 DINOv3 特征与像素线索，结合局部对比度、统计特征和非对称交互分析估计第二次嵌入的残差。解码器 A 和 B 在估计的中间图像上判序。"></a>
 </p>
 
 <p align="center">
