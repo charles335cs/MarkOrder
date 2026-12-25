@@ -1,24 +1,24 @@
 # MarkOrder weights
 
-## Intermediate reconstruction and decoder-based order (v0.2.0)
+## Intermediate image reconstruction and decoder-based ordering
 
-[GitHub Release](https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0) · [Download ZIP](https://github.com/charles335cs/MarkOrder/releases/download/v0.2.0/markorder-0.2.0-weights.zip) · [Checksums](https://github.com/charles335cs/MarkOrder/releases/download/v0.2.0/SHA256SUMS.txt) · [Inference guide](../docs/order.md)
+[Download the model archive](https://github.com/charles335cs/MarkOrder/releases/latest) · [Checksums](https://github.com/charles335cs/MarkOrder/releases/latest/download/SHA256SUMS.txt) · [Inference guide](../docs/order.md)
 
-The v0.2.0 ZIP contains the full MarkOrder inference state dictionary and the [DINOv3 license](../LICENSES/DINOv3.md). A single checkpoint runs the backbone, cross-attention decoder, direction estimator, asymmetric interaction and residual selection. Supply your own candidate watermark decoders and reference messages for the final comparison.
+The ZIP contains the full MarkOrder inference state dictionary and the [DINOv3 license](../LICENSES/DINOv3.md). A single checkpoint runs the backbone, cross-attention decoder, direction estimator, asymmetric interaction and residual selection. Supply your own candidate watermark decoders and reference messages for the final comparison.
 
 ```sh
 python -m markorder download --model order
 python -m markorder verify --model order
 ```
 
-For offline installation append `--archive markorder-0.2.0-weights.zip` to the download command. The installer checks the archive and checkpoint separately. It reuses an existing verified checkpoint. The model loader reads only tensors and checks all 1,843 state entries.
+For offline installation, download the ZIP from the release assets and append `--archive /path/to/download.zip` to the download command. The installer verifies the archive and checkpoint separately. It reuses an existing verified checkpoint. The model loader reads only tensors and checks all 1,843 state entries.
 
-The source checkout uses `weights/markorder-0.2.0.pt`. Installed packages use `~/.cache/markorder/markorder-0.2.0.pt` and respect `XDG_CACHE_HOME`. Override the order checkpoint with `MARKORDER_ORDER_WEIGHTS` or an explicit `--weights` path.
+The source checkout stores the checkpoint in `weights/`. Installed packages use `~/.cache/markorder/` and respect `XDG_CACHE_HOME`. The verification command prints the full path. Override it with `MARKORDER_ORDER_WEIGHTS` or an explicit `--weights` path.
 
 | File | Bytes | SHA-256 |
 | :--- | ---: | :--- |
-| `markorder-0.2.0-weights.zip` | 479,696,759 | `a78c6a119b75b18293ad1babc09baed1072bb76799c38c3d777318204857faa9` |
-| `weights/markorder-0.2.0.pt` | 515,792,599 | `c565fa2811f48df53db6fa76ca9443cb73e952ac40bc03444ddaa45a27ada533` |
+| Inference archive (ZIP) | 479,696,759 | `a78c6a119b75b18293ad1babc09baed1072bb76799c38c3d777318204857faa9` |
+| Extracted checkpoint | 515,792,599 | `c565fa2811f48df53db6fa76ca9443cb73e952ac40bc03444ddaa45a27ada533` |
 
 ## Original residual benchmark
 

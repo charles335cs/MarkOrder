@@ -21,7 +21,7 @@ def subtract_second(images, second):
 
 
 class OrderModel(MarkOrder):
-    """Use load_order_model() with the v0.2.0 inference checkpoint."""
+    """Use load_order_model() with the intermediate reconstruction checkpoint."""
 
     def __init__(self):
         super().__init__()

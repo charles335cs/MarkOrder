@@ -2,7 +2,7 @@
 
 [English](../README.md) · [中文](../README.zh-CN.md) · [Weights](../weights/README.md)
 
-Version 0.2.0 provides the inference code for reconstruction and decoder-based ordering. It uses one checkpoint for every pair of watermark methods. The reconstruction step needs only the final image. A decision between A and B also requires the two decoders and their reference messages. The decoders and messages are supplied by the caller.
+MarkOrder uses a single checkpoint to reconstruct the intermediate image for all pairs of watermark methods. The reconstruction step needs only the final image. A decision between A and B also requires the two decoders and their reference messages. The decoders and messages are supplied by the caller.
 
 ## Reconstruct an image
 

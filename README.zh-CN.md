@@ -7,7 +7,7 @@
 <p align="center">
   <a href="#快速开始"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>快速开始</strong></a>&emsp;
   <a href="https://pypi.org/project/markorder/"><img src="docs/assets/package.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>PyPI</strong></a>&emsp;
-  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>模型权重</strong></a>&emsp;
+  <a href="https://github.com/charles335cs/MarkOrder/releases/latest"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>模型权重</strong></a>&emsp;
   <a href="docs/order.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python 接口</strong></a>&emsp;
   <a href="README.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>English</strong></a>
 </p>
@@ -36,7 +36,7 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
 
 ## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">快速开始
 
-使用 Python 3.10 或更高版本，按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。以下命令使用 GitHub 上的 **v0.2.0**。
+使用 Python 3.10 或更高版本，按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。在终端中运行以下命令即可重建示例图像。
 
 ```bash
 git clone https://github.com/charles335cs/MarkOrder.git
@@ -50,11 +50,11 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。分数相等时返回平局。
 
-[推理指南](docs/order.md) · [v0.2.0 权重与校验值](weights/README.md) · [旧版残差评测](docs/evaluation.md)
+[推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [旧版残差评测](docs/evaluation.md)
 
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">旧版残差预测示例
 
-以下示例热图和分数来自原始残差匹配评测。该评测使用真实残差和余弦相似度，平局计半分。v0.2.0 的解码判序单独计算，平局计错。
+以下示例热图和分数来自原始残差匹配评测。该评测使用真实残差和余弦相似度，平局计半分。基于解码结果的判序单独评测，平局计错。
 
 | 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
 | :--- | :---: | :---: | :---: | :---: |

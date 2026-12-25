@@ -7,7 +7,7 @@
 <p align="center">
   <a href="#quick-start"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Quick&nbsp;start</strong></a>&emsp;
   <a href="https://pypi.org/project/markorder/"><img src="docs/assets/package.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>PyPI</strong></a>&emsp;
-  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Model&nbsp;weights</strong></a>&emsp;
+  <a href="https://github.com/charles335cs/MarkOrder/releases/latest"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Model&nbsp;weights</strong></a>&emsp;
   <a href="docs/order.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python&nbsp;API</strong></a>&emsp;
   <a href="README.zh-CN.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>简体中文</strong></a>
 </p>
@@ -36,7 +36,7 @@ The direction and interaction branches guide residual estimation. Both decoders 
 
 ## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">Quick start
 
-Use Python 3.10 or later. Install a compatible PyTorch build for CPU or a CUDA device with bfloat16 support. Run these commands from a new checkout to use **v0.2.0**.
+Use Python 3.10 or later. Install a compatible PyTorch build for CPU or a CUDA device with bfloat16 support. Run these commands from a new checkout.
 
 ```bash
 git clone https://github.com/charles335cs/MarkOrder.git
@@ -50,11 +50,11 @@ Open `runs/monarch/intermediate.png` to inspect the reconstruction. To process a
 
 For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. A tie returns no decision. The checkpoint runs offline once installed.
 
-[Inference guide](docs/order.md) · [v0.2.0 weights and checksums](weights/README.md) · [Legacy benchmark](docs/evaluation.md)
+[Inference guide](docs/order.md) · [Model weights and checksums](weights/README.md) · [Legacy benchmark](docs/evaluation.md)
 
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples from the original residual benchmark
 
-The heatmaps and scores below use the original checkpoint and reference residuals. The original cosine benchmark gives ties half credit. The v0.2.0 decoder protocol counts ties as errors and is scored separately.
+The heatmaps and scores below use the original checkpoint and reference residuals. The original cosine benchmark gives ties half credit. Decoder-based order evaluation counts ties as errors and is scored separately.
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |

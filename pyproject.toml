@@ -22,7 +22,7 @@ dynamic = ["dependencies"]
 Homepage = "https://github.com/charles335cs/MarkOrder"
 Documentation = "https://github.com/charles335cs/MarkOrder/blob/main/docs/evaluation.md"
 Examples = "https://github.com/charles335cs/MarkOrder/tree/main/examples"
-Weights = "https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"
+Weights = "https://github.com/charles335cs/MarkOrder/releases/latest"
 Issues = "https://github.com/charles335cs/MarkOrder/issues"
 
 [project.scripts]

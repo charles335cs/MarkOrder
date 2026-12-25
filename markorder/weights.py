@@ -47,7 +47,8 @@ ORDER = Checkpoint(
     515_792_599,
     "c565fa2811f48df53db6fa76ca9443cb73e952ac40bc03444ddaa45a27ada533",
     "a78c6a119b75b18293ad1babc09baed1072bb76799c38c3d777318204857faa9",
-    "https://github.com/charles335cs/MarkOrder/releases/download/v0.2.0/markorder-0.2.0-weights.zip",
+    # Pin the asset so a later release cannot change the verified download.
+    "https://api.github.com/repos/charles335cs/MarkOrder/releases/assets/939944914",
 )
 
 
@@ -86,10 +87,13 @@ def verify(path=None, *, model="legacy"):
 
 
 def _download(target, url):
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/octet-stream"}
+    )
     for attempt in range(3):
         try:
             with (
-                urllib.request.urlopen(url, timeout=120) as response,
+                urllib.request.urlopen(request, timeout=120) as response,
                 target.open("wb") as stream,
             ):
                 while chunk := response.read(1024 * 1024):
