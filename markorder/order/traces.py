@@ -240,6 +240,7 @@ def fingerprints(r):
 
 
 def fields_signature(terms, action):
-    # Describe the candidate direction before applying it to the image.
+    # The agreement score uses descriptors of the candidate, then the initial
+    # late and early predictions, in that order.
     q = residual(terms, action)
     return torch.cat([fingerprints(r) for r in [q, terms[1], terms[2]]], dim=1)

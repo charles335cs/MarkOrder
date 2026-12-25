@@ -98,6 +98,7 @@ class CrossAttention(nn.Module):
         out = self.join(
             torch.cat([t, patches, a.transpose(1, 2).reshape(b, h * w, 96)], -1)
         )
+        # The residual predictors reuse the projected patch tokens before attention.
         return out.transpose(1, 2).reshape(b, 144, h, w).float(), t.view(b, h, w, 128)
 
 

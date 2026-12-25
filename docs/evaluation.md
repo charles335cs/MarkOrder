@@ -23,6 +23,7 @@ The two estimates share $C$ and can look almost identical. The model fixes the R
 Use an 8-bit RGB image at exactly 256 × 256 pixels, preferably a lossless PNG. Resizing, clipping, palette conversion and JPEG recompression can change the features used by the model. The loader checks the decoded mode and dimensions and performs no automatic resizing. Use a new output directory for each run.
 
 ~~~bash
+python -m markorder download --model legacy
 python infer.py --image examples/test/monarch-1.png --output runs/monarch --device cpu
 ~~~
 

@@ -67,6 +67,7 @@ def _infer(args):
         if reconstruct:
             image = read_rgb(file).contiguous().to(model.profile.device)
             estimates = model(image.unsqueeze(0))[0]
+            # Reuse the same prediction for the saved arrays and the decoder input.
             mid = subtract_second(image, estimates[1])
         else:
             estimates = model.predict(file)

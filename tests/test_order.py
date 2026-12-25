@@ -88,6 +88,7 @@ class OrderTests(unittest.TestCase):
 
         def decoder(image):
             observed.append(image.copy())
+            # Simulate an in-place decoder and check that its peer sees intact pixels.
             image.fill(0)
             return "10"
 

@@ -1,5 +1,6 @@
 # Generated outputs and locally downloaded checkpoints
 /runs/
+# Local decoder outputs and reference messages
 /bits.json
 /dist/
 /build/

@@ -69,6 +69,7 @@ def joint_signal(parts, ratio):
     # Reversing both sides of any contrast leaves their agreement unchanged.
     (c, sc, bc), (f, sf, bf), (t, st, bt), (p, _, bp), (x, _, bx) = parts
     context = 0.24 * bp + 0.24 * bx + 0.20 * bf + 0.20 * bt + 0.12 * bc
+    # Each of the 45 method pairs contributes in proportion to its context match.
     support = torch.softmax(context / 4.0, 1)
     direct = c * ratio[0] + f * ratio[1] + t * ratio[2]
     standard = sc * ratio[0] + sf * ratio[1] + st * ratio[2]

@@ -41,6 +41,7 @@ def compare_bits(decoded_a, reference_a, decoded_b, reference_b):
     """Compare normalized bit scores exactly even if the payload lengths differ."""
     a, length_a = _matches(decoded_a, reference_a)
     b, length_b = _matches(decoded_b, reference_b)
+    # Cross multiplication preserves ties across different message lengths.
     difference = a * length_b - b * length_a
     order = None
     if difference > 0:

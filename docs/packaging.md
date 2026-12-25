@@ -10,6 +10,8 @@ python -m build
 python -m twine check --strict dist/*
 ~~~
 
+The test suite skips checkpoint-dependent checks when the corresponding weights are missing. To exercise both inference paths, run `python -m markorder download --model order` and `python -m markorder download --model legacy` before running the tests.
+
 Use a fresh output directory for every build. The build produces a source distribution and a universal Python wheel. Both checkpoints stay on [GitHub Releases](https://github.com/charles335cs/MarkOrder/releases). Both distributions include the DINOv3 license.
 
 ## Check the installation

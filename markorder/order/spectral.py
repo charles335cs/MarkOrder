@@ -28,6 +28,8 @@ def basis(y, c, d, detail, general):
     smooth = pool(vals, 5)
     high = vals - smooth
 
+    # Seven RGB fields contribute two frequency bands each. The channel means
+    # supply another fourteen fields, broadcast over RGB.
     def gray(a):
         a = a.reshape(b, 7, 3, h, w)
         return a.mean(2, keepdim=True).expand_as(a).reshape_as(vals)

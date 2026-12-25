@@ -39,6 +39,7 @@ class MarkOrder(nn.Module):
         features, maps = bank(y, cues)
         calibrated, alpha = self.calibration(total, features, maps)
         local = local_contrast(y, cues, self.profile, self.contrast)
+        # One mixing coefficient per image applies to every RGB channel and pixel.
         alpha = alpha[:, None, None, None]
         direction = (1.0 - alpha) * local + alpha * calibrated
         return total, unit(proj(total, direction)), tokens, features, alpha.flatten()

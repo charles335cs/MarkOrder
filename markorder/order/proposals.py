@@ -215,7 +215,8 @@ class Proposals(nn.Module):
         )
         old = residual(fs, self.combos.index_select(0, scores.argmax(1)))
         p, q, z = self.rank(y, c, d, t, f, code)
-        # The first three slots are the protected field, the late estimate, and the early estimate.
+        # Direction weights index these fields in checkpoint order. The two pairs
+        # each place the late estimate before the early estimate.
         signals = (old, q, p, fs[1], fs[2], c.float())
         obs = torch.cat(
             [

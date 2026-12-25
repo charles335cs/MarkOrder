@@ -84,6 +84,7 @@ def decode_scores(out):
 # Output vector [strict,tie,first,second,injury,margin,overlap,alignment,
 #                coverage,d_acc,d_tie,d_first,d_second,d_injury]
 def contrasts(pred):
+    # Compare each option with the unmodified corrected residual in slot zero.
     z = pred - pred[:, :, :1]
     win = 0.55 * z[..., 0] + 0.45 * z[..., 9]
     tie = 0.55 * z[..., 1] + 0.45 * z[..., 10]

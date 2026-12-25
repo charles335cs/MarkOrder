@@ -23,7 +23,8 @@ __all__ = [
 
 
 def __getattr__(name):
-    # Weight management and CLI help work without initializing PyTorch.
+    # Delay model imports so bit comparison, CLI help and weight verification
+    # also work without initializing PyTorch.
     if name in {"MarkOrder", "load_model"}:
         from . import model
 

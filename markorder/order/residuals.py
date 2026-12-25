@@ -318,6 +318,7 @@ class RankEstimator(nn.Module):
 
     def forward(self, y, c, d, t, f, code):
         learned = self.evidence(y, f)
+        # Both order embeddings come from the same image and its statistics.
         z = 0.35 * code + 0.65 * learned
         p, q = self.predictor(y, c, d, t, f, z)
         return p, q, learned
