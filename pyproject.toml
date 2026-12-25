@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "markorder"
-version = "0.1.0"
-description = "Estimate the ordered residuals of two watermarks from a single image."
+version = "0.2.0"
+description = "Reconstruct the intermediate image and infer the embedding order of two watermarks."
 readme = "README.pypi.md"
 requires-python = ">=3.10"
 license-files = ["LICENSES/DINOv3.md"]
@@ -22,14 +22,14 @@ dynamic = ["dependencies"]
 Homepage = "https://github.com/charles335cs/MarkOrder"
 Documentation = "https://github.com/charles335cs/MarkOrder/blob/main/docs/evaluation.md"
 Examples = "https://github.com/charles335cs/MarkOrder/tree/main/examples"
-Weights = "https://github.com/charles335cs/MarkOrder/releases/tag/weights"
+Weights = "https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"
 Issues = "https://github.com/charles335cs/MarkOrder/issues"
 
 [project.scripts]
 markorder = "markorder.cli:main"
 
 [tool.setuptools]
-packages = ["markorder"]
+packages = ["markorder", "markorder.order"]
 include-package-data = false
 
 [tool.setuptools.dynamic]

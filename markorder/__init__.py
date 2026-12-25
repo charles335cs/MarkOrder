@@ -1,14 +1,25 @@
-"""Estimate two ordered watermark residuals from one RGB image."""
+"""Estimate the embedding order of two watermarks from a single RGB image."""
 
 from typing import TYPE_CHECKING
 
+from .decision import OrderDecision, compare_bits
 from .weights import download_weights
 from .weights import verify as verify_weights
 
 if TYPE_CHECKING:
     from .model import MarkOrder, load_model
+    from .order import OrderModel, load_order_model
 
-__all__ = ["MarkOrder", "download_weights", "load_model", "verify_weights"]
+__all__ = [
+    "MarkOrder",
+    "OrderDecision",
+    "OrderModel",
+    "compare_bits",
+    "download_weights",
+    "load_model",
+    "load_order_model",
+    "verify_weights",
+]
 
 
 def __getattr__(name):
@@ -17,4 +28,8 @@ def __getattr__(name):
         from . import model
 
         return getattr(model, name)
+    if name in {"OrderModel", "load_order_model"}:
+        from . import order
+
+        return getattr(order, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

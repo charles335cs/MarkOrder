@@ -7,8 +7,8 @@
 <p align="center">
   <a href="#快速开始"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>快速开始</strong></a>&emsp;
   <a href="https://pypi.org/project/markorder/"><img src="docs/assets/package.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>PyPI</strong></a>&emsp;
-  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/weights"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>模型权重</strong></a>&emsp;
-  <a href="docs/evaluation.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python 接口</strong></a>&emsp;
+  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>模型权重</strong></a>&emsp;
+  <a href="docs/order.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python 接口</strong></a>&emsp;
   <a href="README.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>English</strong></a>
 </p>
 
@@ -20,21 +20,41 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
   <a href="docs/assets/introduction.png"><img src="docs/assets/introduction.png" width="100%" alt="Alice 在翠鸟照片中嵌入蓝色水滴水印。Bob 下载照片，加入红色花朵水印后转发。两枚水印均能成功解码。"></a>
 </p>
 
-**MarkOrder** 只需一张 **256 × 256 的 RGB 双水印图像**，即可按先后顺序估计两次嵌入分别造成的像素变化。模型输出两组有符号的 RGB 残差，推理时无需原图、水印算法名、嵌入消息或解码器。
+**MarkOrder** 从一张 **256 × 256 的 RGB 双水印图像**中估计第二次嵌入的残差，减去该残差即可重建中间图像。判序时，两个候选解码器分别读取同一张重建图，解码结果与各自的参考消息比较。
 
 ## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">模型流程
 
-图中的流程先从双水印图像中减去第二次嵌入的预测残差，估计第一次嵌入后的中间图像。哪种水印在这张图像上的解码准确率更高，就判定哪种水印先嵌入。仓库中的公开评测则直接比较预测残差与真实残差的匹配程度。
+局部对比和统计特征共同提供残差方向，非对称交互分析进一步修正候选残差。
 
 <p align="center">
   <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder 通过交叉注意力融合 DINOv3 特征与像素线索，结合局部对比度、统计特征和非对称交互分析估计第二次嵌入的残差。解码器 A 和 B 在估计的中间图像上判序。"></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/pipeline.pdf">查看矢量 PDF</a> &nbsp;·&nbsp; <a href="docs/evaluation.md#what-the-model-estimates">如何解读残差</a>
+  <a href="docs/assets/pipeline.pdf">查看矢量 PDF</a> &nbsp;·&nbsp; <a href="docs/order.md">如何判序</a>
 </p>
 
-## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">可视化示例
+## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">快速开始
+
+使用 Python 3.10 或更高版本，按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。以下命令使用 GitHub 上的 **v0.2.0**。
+
+```bash
+git clone https://github.com/charles335cs/MarkOrder.git
+cd MarkOrder
+python -m pip install -r requirements.txt
+python -m markorder download --model order
+python -m markorder reconstruct --image examples/test/monarch-1.png --output runs/monarch
+```
+
+重建图保存在 `runs/monarch/intermediate.png`。批量处理六张示例图时，用 `--manifest examples/test.csv` 替换 `--image` 及其路径，并指定一个新的输出目录。权重下载并校验后即可离线运行。
+
+完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。分数相等时返回平局。
+
+[推理指南](docs/order.md) · [v0.2.0 权重与校验值](weights/README.md) · [旧版残差评测](docs/evaluation.md)
+
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">旧版残差预测示例
+
+以下示例热图和分数来自原始残差匹配评测。该评测使用真实残差和余弦相似度，平局计半分。v0.2.0 的解码判序单独计算，平局计错。
 
 | 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -46,7 +66,7 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
 
 [查看全部六个示例和实际嵌入顺序](examples/README.md) · [示例清单](examples/test.csv) · [参考热图](examples/reference)
 
-## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">实验结果
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">旧版残差评测结果
 
 我们在同一批 512 张 COCO test2017 图像上，用同一份模型权重测试了 21 对水印方法。每对方法都测试了两个嵌入方向。上方的公开示例独立于这组基准测试。
 
@@ -69,13 +89,13 @@ Alice 在照片中嵌入水印 A 后发布。Bob 下载这张照片，嵌入水�
 
 [汇总表](results/benchmark.csv) · [逐图匹配分差](results/per_image.csv) · [评测协议](docs/evaluation.md)
 
-## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">快速开始
+### 运行旧版残差评测
 
 使用 Python 3.10 或更高版本，并按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。
 
 ```bash
-python -m pip install markorder
-markorder download
+python -m pip install .
+markorder download --model legacy
 markorder infer --image photo.png --output runs/photo
 ```
 

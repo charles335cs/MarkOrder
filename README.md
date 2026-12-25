@@ -7,8 +7,8 @@
 <p align="center">
   <a href="#quick-start"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Quick&nbsp;start</strong></a>&emsp;
   <a href="https://pypi.org/project/markorder/"><img src="docs/assets/package.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>PyPI</strong></a>&emsp;
-  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/weights"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Model&nbsp;weights</strong></a>&emsp;
-  <a href="docs/evaluation.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python&nbsp;API</strong></a>&emsp;
+  <a href="https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0"><img src="docs/assets/weights.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Model&nbsp;weights</strong></a>&emsp;
+  <a href="docs/order.md#python-api"><img src="docs/assets/code.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Python&nbsp;API</strong></a>&emsp;
   <a href="README.zh-CN.md"><img src="docs/assets/language.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>简体中文</strong></a>
 </p>
 
@@ -20,21 +20,41 @@ Alice publishes a photo with watermark A. Bob adds watermark B and reposts the p
   <a href="docs/assets/introduction.png"><img src="docs/assets/introduction.png" width="100%" alt="Alice embeds a blue droplet watermark in a kingfisher photo. Bob downloads it, adds a red flower watermark and reposts it. Both watermarks decode successfully."></a>
 </p>
 
-**MarkOrder** estimates two watermark residuals in embedding order from one **256 × 256 RGB image**. It needs no original image, algorithm names, messages or decoders.
+**MarkOrder** estimates the residual left by the second watermark and subtracts it once from a **256 × 256 RGB image**. To infer the order, run both candidate decoders on the reconstructed image and compare each result with its reference bits.
 
 ## <img src="docs/assets/pipeline-icon.svg" alt="" align="absmiddle" width="34">Pipeline
 
-The figure shows how to estimate the intermediate image by subtracting the predicted second residual from the input. The watermark that decodes more accurately on this image is predicted to have come first. The public benchmark scores the two predicted residuals directly against reference residuals.
+The direction and interaction branches guide residual estimation. Both decoders operate on the same intermediate image.
 
 <p align="center">
   <a href="docs/assets/pipeline.png"><img src="docs/assets/pipeline.png" width="100%" alt="MarkOrder combines DINOv3 features and pixel cues through cross-attention. Local contrast, statistical features and asymmetric interaction analysis guide the second residual estimate. Decoders A and B then score the intermediate image."></a>
 </p>
 
 <p align="center">
-  <a href="docs/evaluation.md#what-the-model-estimates">How to interpret the residuals</a>
+  <a href="docs/assets/pipeline.pdf">Vector PDF</a> &nbsp;·&nbsp; <a href="docs/order.md">How to infer the order</a>
 </p>
 
-## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples
+## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">Quick start
+
+Use Python 3.10 or later. Install a compatible PyTorch build for CPU or a CUDA device with bfloat16 support. Run these commands from a new checkout to use **v0.2.0**.
+
+```bash
+git clone https://github.com/charles335cs/MarkOrder.git
+cd MarkOrder
+python -m pip install -r requirements.txt
+python -m markorder download --model order
+python -m markorder reconstruct --image examples/test/monarch-1.png --output runs/monarch
+```
+
+Open `runs/monarch/intermediate.png` to inspect the reconstruction. To process all six samples, use `--manifest examples/test.csv` in place of `--image` and choose a fresh output directory.
+
+For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. A tie returns no decision. The checkpoint runs offline once installed.
+
+[Inference guide](docs/order.md) · [v0.2.0 weights and checksums](weights/README.md) · [Legacy benchmark](docs/evaluation.md)
+
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples from the original residual benchmark
+
+The heatmaps and scores below use the original checkpoint and reference residuals. The original cosine benchmark gives ties half credit. The v0.2.0 decoder protocol counts ties as errors and is scored separately.
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |
@@ -46,7 +66,7 @@ The first two maps share a color scale. **Residual change** shows the mean absol
 
 [View all six examples and their embedding orders](examples/README.md) · [Sample CSV](examples/test.csv) · [Reference maps](examples/reference)
 
-## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Results
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Original residual benchmark
 
 We tested both embedding orders for each pair on the same 512 COCO test2017 photographs. One checkpoint handles all 21 pairs. The public examples above are separate from this benchmark.
 
@@ -69,13 +89,13 @@ The evaluator compares the signed residuals with the actual RGB changes using me
 
 [Benchmark CSV](results/benchmark.csv) · [Per-image margins](results/per_image.csv) · [Evaluation protocol](docs/evaluation.md)
 
-## <img src="docs/assets/run.svg" alt="" align="absmiddle" width="34">Quick start
+### Run the original residual benchmark
 
 Use Python 3.10 or newer and a compatible PyTorch build. Inference runs on CPU or a CUDA device with bfloat16 support.
 
 ```bash
-python -m pip install markorder
-markorder download
+python -m pip install .
+markorder download --model legacy
 markorder infer --image photo.png --output runs/photo
 ```
 

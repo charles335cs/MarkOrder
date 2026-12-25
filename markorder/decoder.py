@@ -98,7 +98,7 @@ class CrossAttention(nn.Module):
         out = self.join(
             torch.cat([t, patches, a.transpose(1, 2).reshape(b, h * w, 96)], -1)
         )
-        return out.transpose(1, 2).reshape(b, 144, h, w).float()
+        return out.transpose(1, 2).reshape(b, 144, h, w).float(), t.view(b, h, w, 128)
 
 
 class Decoder(nn.Module):
@@ -115,13 +115,13 @@ class Decoder(nn.Module):
             nn.PixelShuffle(2),
         )
 
-    def forward(self, y, v):
+    def forward(self, y, v, *, return_context=False):
         """Return C and the dense evidence maps H at the original resolution."""
         x = y.float()
         inp, s, d, near = detail(x)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=y.is_cuda):
             local = self.image(inp)
-            tokens = self.fusion(v if y.is_cuda else v.float(), local)
+            tokens, context = self.fusion(v if y.is_cuda else v.float(), local)
             scale, bias, coef = tokens.split([64, 64, 16], 1)
 
             def resize(z, k):
@@ -152,4 +152,5 @@ class Decoder(nn.Module):
             + 0.6 * e
             + 0.45 * pool(e)
         )
-        return Evidence(total, bounded, z, conditioned, latent * 2.0, amplitude)
+        evidence = Evidence(total, bounded, z, conditioned, latent * 2.0, amplitude)
+        return (evidence, context) if return_context else evidence

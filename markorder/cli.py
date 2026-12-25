@@ -1,23 +1,55 @@
-"""Manage weights, estimate ordered watermark residuals and score predictions."""
+"""Reconstruct an intermediate image, compare watermark bits and evaluate residuals."""
 
 import argparse
+import json
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 
-from .weights import CHECKSUM, default_path, download_weights, verify
+from .weights import checkpoint, download_weights, verify
 
 
 def _weights_option(parser):
     parser.add_argument(
         "--weights",
         type=Path,
-        help=f"Checkpoint path (default: {default_path()})",
+        help="Override the selected checkpoint's default path.",
     )
 
 
+def _weight_options(parser):
+    parser.add_argument(
+        "--model",
+        choices=["legacy", "order"],
+        default="legacy",
+        help="Use order for reconstruct, legacy for infer (default: legacy).",
+    )
+    _weights_option(parser)
+
+
+def _compare(path):
+    from .decision import compare_bits
+
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict) or not {
+        "decoded_a",
+        "decoded_b",
+        "reference_a",
+        "reference_b",
+    }.issubset(data):
+        raise ValueError("Expected an object containing decoded and reference bits.")
+    result = compare_bits(
+        data["decoded_a"], data["reference_a"], data["decoded_b"], data["reference_b"]
+    )
+    print(json.dumps(asdict(result)))
+
+
 def _infer(args):
-    from .images import manifest, save_pair
+    from PIL import Image
+
+    from .images import manifest, read_rgb, save_pair
     from .model import load_model
+    from .order import load_order_model, subtract_second
 
     if args.output.exists():
         raise ValueError(
@@ -27,21 +59,38 @@ def _infer(args):
     for _, file in records:
         if not file.is_file():
             raise FileNotFoundError(file)
-    model = load_model(weights=args.weights, device=args.device)
+    reconstruct = args.command == "reconstruct"
+    loader = load_order_model if reconstruct else load_model
+    model = loader(weights=args.weights, device=args.device)
     print(f"MarkOrder on {model.profile.device} | {len(records)} image(s)")
     for key, file in records:
-        estimates = model.predict(file)
+        if reconstruct:
+            image = read_rgb(file).contiguous().to(model.profile.device)
+            estimates = model(image.unsqueeze(0))[0]
+            mid = subtract_second(image, estimates[1])
+        else:
+            estimates = model.predict(file)
         directory = args.output / key
         directory.mkdir(parents=True, exist_ok=False)
         save_pair(estimates, directory)
+        if reconstruct:
+            Image.fromarray(mid.permute(1, 2, 0).cpu().numpy()).save(
+                directory / "intermediate.png"
+            )
         print(f"{file.name} -> {directory}")
 
 
 def _run(args):
     if args.command == "download":
-        print(f"Verified {download_weights(args.archive, weights=args.weights)}")
+        installed = download_weights(
+            args.archive, weights=args.weights, model=args.model
+        )
+        print(f"Verified {installed}")
     elif args.command == "verify":
-        print(f"{CHECKSUM}  {verify(args.weights)}")
+        path = verify(args.weights, model=args.model)
+        print(f"{checkpoint(args.model).checksum}  {path}")
+    elif args.command == "compare":
+        _compare(args.bits)
     elif args.command == "summarize":
         from .summary import summarize
 
@@ -50,9 +99,10 @@ def _run(args):
         import torch
 
         torch.set_num_threads(min(4, torch.get_num_threads()))
-        if args.command == "infer":
+        if args.command in ("infer", "reconstruct"):
             torch.backends.cuda.matmul.allow_tf32 = False
             torch.backends.cudnn.allow_tf32 = False
+            torch.backends.cudnn.benchmark = False
             _infer(args)
         else:
             from .evaluation import evaluate
@@ -70,22 +120,29 @@ def main(argv=None):
     download.add_argument(
         "--archive", type=Path, help="Use an existing local weights ZIP"
     )
-    _weights_option(download)
-    _weights_option(
+    _weight_options(download)
+    _weight_options(
         commands.add_parser("verify", help="Check the installed checkpoint")
     )
 
-    infer = commands.add_parser(
-        "infer", help="Estimate the first and second RGB residuals"
-    )
-    source = infer.add_mutually_exclusive_group(required=True)
-    source.add_argument("--image", type=Path, help="One 256 x 256 RGB image")
-    source.add_argument("--manifest", type=Path, help="CSV with id and image columns")
-    infer.add_argument(
-        "--output", required=True, type=Path, help="New output directory"
-    )
-    infer.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
-    _weights_option(infer)
+    compare = commands.add_parser("compare", help="Compare decoded and reference bits")
+    compare.add_argument("--bits", type=Path, required=True, help="Path to a JSON file")
+
+    for command, description in [
+        ("reconstruct", "Estimate the intermediate image for both watermark decoders"),
+        ("infer", "Estimate two residuals for the legacy benchmark"),
+    ]:
+        infer = commands.add_parser(command, help=description)
+        source = infer.add_mutually_exclusive_group(required=True)
+        source.add_argument("--image", type=Path, help="One 256 x 256 RGB image")
+        source.add_argument(
+            "--manifest", type=Path, help="CSV with id and image columns"
+        )
+        infer.add_argument(
+            "--output", required=True, type=Path, help="New output directory"
+        )
+        infer.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+        _weights_option(infer)
 
     evaluate = commands.add_parser(
         "evaluate", help="Score predictions against reference images"

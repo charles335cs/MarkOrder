@@ -1,4 +1,6 @@
-# Inference and evaluation
+# Original residual benchmark
+
+This page documents the original `infer` command and cosine scoring protocol. For the current model, see [intermediate reconstruction and decoder-based order inference](order.md).
 
 [English](../README.md) · [中文](../README.zh-CN.md) · [Examples](../examples/README.md) · [Weights](../weights/README.md)
 

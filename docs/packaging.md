@@ -10,7 +10,7 @@ python -m build
 python -m twine check --strict dist/*
 ~~~
 
-Use a fresh output directory for every build. The build produces a source distribution and a universal Python wheel. The checkpoint stays on [GitHub Releases](https://github.com/charles335cs/MarkOrder/releases/tag/weights). Both distributions include the DINOv3 license.
+Use a fresh output directory for every build. The build produces a source distribution and a universal Python wheel. Both checkpoints stay on [GitHub Releases](https://github.com/charles335cs/MarkOrder/releases). Both distributions include the DINOv3 license.
 
 ## Check the installation
 
@@ -20,9 +20,9 @@ In a separate virtual environment, replace the wheel path with the exact file fr
 python -m pip install /path/to/wheel.whl
 python -m pip check
 python -m markorder --help
-markorder download
-markorder verify
-markorder infer --image photo.png --output runs/smoke
+markorder download --model order
+markorder verify --model order
+markorder reconstruct --image photo.png --output runs/smoke
 ~~~
 
-Check that the output includes `first.png`, `second.png` and `residuals.npz`. To test the source distribution, repeat in another clean environment with the source archive. Building and checking the package do not publish anything. See the [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/) for release instructions.
+Check that the output includes `intermediate.png`, `first.png`, `second.png` and `residuals.npz`. To test the source distribution, repeat in another clean environment with the source archive. Building and checking the package do not publish anything. See the [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/) for release instructions.

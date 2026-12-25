@@ -1,5 +1,16 @@
 # MarkOrder
 
+Version 0.2.0 reconstructs the intermediate image from one 256 × 256 RGB image. Run both candidate watermark decoders on that image and compare the decoded bits with their respective reference messages. The decoders and messages are external inputs. [Decoder API and scoring](https://github.com/charles335cs/MarkOrder/blob/v0.2.0/docs/order.md)
+
+~~~sh
+markorder download --model order
+markorder reconstruct --image photo.png --output runs/photo
+~~~
+
+Open `runs/photo/intermediate.png` to inspect the reconstruction. The [v0.2.0 archive](https://github.com/charles335cs/MarkOrder/releases/tag/v0.2.0) installs separately from the legacy model.
+
+## Original residual benchmark
+
 Estimate the two watermark residuals of a **single 256 × 256 RGB image**, in embedding order. You only need the final image. The first and second outputs represent estimated changes in RGB pixel values. The model does not identify the watermarking methods or decode messages.
 
 [GitHub](https://github.com/charles335cs/MarkOrder) · [Examples](https://github.com/charles335cs/MarkOrder/blob/main/examples/README.md) · [中文说明](https://github.com/charles335cs/MarkOrder/blob/main/README.zh-CN.md)

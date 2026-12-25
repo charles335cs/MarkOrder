@@ -23,9 +23,8 @@ class MarkOrder(nn.Module):
         self.register_buffer("profile", torch.empty(5))
         self.register_buffer("contrast", torch.empty(6))
 
-    @torch.inference_mode()
-    def forward(self, y):
-        """Map uint8 [B,3,256,256] RGB to signed float32 [B,2,3,256,256] residuals."""
+    def _features(self, y):
+        """Share the backbone, pixel path and direction estimate across checkpoints."""
         if (
             y.ndim != 4
             or y.shape[1:] != (3, 256, 256)
@@ -35,14 +34,20 @@ class MarkOrder(nn.Module):
             raise ValueError(
                 "Expected a non-empty uint8 RGB tensor with shape [B, 3, 256, 256]."
             )
-        cues = self.decoder(y, self.encoder(y))
+        cues, tokens = self.decoder(y, self.encoder(y), return_context=True)
         total = cues.total
         features, maps = bank(y, cues)
         calibrated, alpha = self.calibration(total, features, maps)
         local = local_contrast(y, cues, self.profile, self.contrast)
         alpha = alpha[:, None, None, None]
         direction = (1.0 - alpha) * local + alpha * calibrated
-        delta = unit(proj(total, direction)) * rms(total) * 0.09
+        return total, unit(proj(total, direction)), tokens, features, alpha.flatten()
+
+    @torch.inference_mode()
+    def forward(self, y):
+        """Legacy residual benchmark with a fixed difference magnitude."""
+        total, direction, _, _, _ = self._features(y)
+        delta = direction * rms(total) * 0.09
         return torch.stack([0.5 * (total - delta), 0.5 * (total + delta)], dim=1)
 
     def predict(self, image):
@@ -54,7 +59,11 @@ class MarkOrder(nn.Module):
 
 
 def load_model(weights=None, device="auto"):
-    """Load only the verified checkpoint. No network access is needed."""
+    """Load the original residual benchmark without network access."""
+    return _load(MarkOrder, verify(weights), device)
+
+
+def _load(model_type, checkpoint, device):
     if str(device) == "auto":
         device = (
             "cuda"
@@ -70,11 +79,13 @@ def load_model(weights=None, device="auto"):
         raise RuntimeError(
             "CUDA with bfloat16 support is unavailable. Use --device cpu."
         )
-    state = torch.load(verify(weights), map_location="cpu", weights_only=True)
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     with torch.device("meta"):
-        net = MarkOrder()
+        net = model_type()
     net.load_state_dict(state, strict=True, assign=True)
     # The original projection is column-major. Match its floating-point reduction order.
     net.calibration.axes = net.calibration.axes.T.contiguous().T
-    net.decoder.to(memory_format=torch.channels_last)
+    for name in ("decoder", "proposals", "interaction", "selector"):
+        if hasattr(net, name):
+            getattr(net, name).to(memory_format=torch.channels_last)
     return net.to(device).eval().requires_grad_(False)
