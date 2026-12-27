@@ -12,9 +12,10 @@ import torch
 from PIL import Image, ImageOps
 
 from markorder import load_order_model
+from markorder.decision import _missing_reference
 
 from .evaluate import evaluate, write_tables
-from .protocol import DATASETS, METHODS, ORDERS, ROOT, manifest, messages
+from .protocol import DATASETS, METHODS, ORDERS, PAYLOADS, ROOT, manifest, messages
 
 # Reset embedding RNGs at the source runs' boundaries. Message indexing
 # continues across boundaries, including DIV2K image 0801.
@@ -60,8 +61,16 @@ def embed(codecs, method, images, bits, seed):
     return result
 
 
-def measure(model, codecs, images, order, references):
-    """Only the final image enters MarkOrder. Compare both decoders on its output."""
+def _bit_batch(method, values, size):
+    bits = np.asarray(values)
+    expected = (size, PAYLOADS[method][0])
+    if bits.shape != expected or not np.all((bits == 0) | (bits == 1)):
+        raise ValueError(f"{method} requires binary messages of shape {expected}")
+    return bits
+
+
+def measure(model, codecs, images, order, references=None):
+    """Decode missing references from each method's own doubly watermarked input."""
     counts = np.empty((2, len(images)), dtype=np.int16)
     for i in range(0, len(images), 64):
         s = slice(i, i + 64)
@@ -70,19 +79,20 @@ def measure(model, codecs, images, order, references):
         mid = torch.cat([model.reconstruct(x) for x in batch.split(1)])
         rgb = mid.permute(0, 2, 3, 1).cpu().numpy()
         for j, method in enumerate(order):
-            decoded = np.asarray(codecs.decode(method, rgb.copy()))
-            target = references[method][s]
-            if decoded.shape != target.shape or not np.all(
-                (decoded == 0) | (decoded == 1)
-            ):
-                raise ValueError(
-                    f"{method} must return binary messages of shape {target.shape}"
-                )
+            supplied = references.get(method) if references is not None else None
+            if _missing_reference(supplied):
+                ref = codecs.decode(method, images[s].copy())
+                target = _bit_batch(method, ref, len(rgb)).copy()
+            else:
+                target = _bit_batch(method, supplied[s], len(rgb))
+            decoded = _bit_batch(method, codecs.decode(method, rgb.copy()), len(rgb))
             counts[j, s] = np.count_nonzero(decoded == target, axis=1)
     return counts
 
 
-def run(model, codecs, dataset, images, output):
+def run(model, codecs, dataset, images, output, *, reference="embedded"):
+    if reference not in ("embedded", "coexisting"):
+        raise ValueError("Expected embedded or coexisting reference messages")
     rows = manifest(dataset)
     seeds = embedding_seeds()
     bits = {m: messages(m, len(rows)) for m in METHODS}
@@ -91,13 +101,14 @@ def run(model, codecs, dataset, images, output):
     for size in BLOCKS[dataset]:
         block = slice(start, start + size)
         originals = np.stack([cover(images, row) for row in rows[block]])
-        refs = {m: bits[m][block] for m in METHODS}
+        payloads = {m: bits[m][block] for m in METHODS}
+        refs = payloads if reference == "embedded" else None
         for a in METHODS:
-            first = embed(codecs, a, originals, refs[a], seeds["cover", a])
+            first = embed(codecs, a, originals, payloads[a], seeds["cover", a])
             for b in METHODS:
                 if a == b:
                     continue
-                both = embed(codecs, b, first, refs[b], seeds[a, b])
+                both = embed(codecs, b, first, payloads[b], seeds[a, b])
                 k = ORDERS.index((a, b))
                 counts[k, :, block] = measure(model, codecs, both, (a, b), refs)
             print(
@@ -109,7 +120,11 @@ def run(model, codecs, dataset, images, output):
         raise ValueError("Run boundaries do not cover the manifest")
     archive = output / "counts.npz"
     np.savez_compressed(
-        archive, ids=[r["id"] for r in rows], orders=ORDERS, matches=counts
+        archive,
+        ids=[r["id"] for r in rows],
+        orders=ORDERS,
+        matches=counts,
+        reference=reference,
     )
     write_tables(evaluate(dataset, archive), output)
 
@@ -122,6 +137,12 @@ def main():
     )
     parser.add_argument(
         "--adapters", required=True, help="Importable module with encode and decode"
+    )
+    parser.add_argument(
+        "--reference",
+        choices=("embedded", "coexisting"),
+        default="embedded",
+        help="Compare against the embedded messages (default) or decode references from the doubly watermarked images.",
     )
     parser.add_argument("--weights", type=Path)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
@@ -140,7 +161,7 @@ def main():
     torch.backends.cudnn.benchmark = False
     model = load_order_model(args.weights, device=args.device)
     output.mkdir(parents=True)
-    run(model, codecs, args.dataset, args.images, output)
+    run(model, codecs, args.dataset, args.images, output, reference=args.reference)
 
 
 if __name__ == "__main__":

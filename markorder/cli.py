@@ -29,18 +29,26 @@ def _weight_options(parser):
 
 
 def _compare(path):
-    from .decision import compare_bits
+    from .decision import _missing_reference, compare_bits
 
     data = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(data, dict) or not {
-        "decoded_a",
-        "decoded_b",
-        "reference_a",
-        "reference_b",
-    }.issubset(data):
-        raise ValueError("Expected an object containing decoded and reference bits.")
+    if not isinstance(data, dict) or not {"decoded_a", "decoded_b"}.issubset(data):
+        raise ValueError(
+            "Expected decoded_a and decoded_b from the intermediate image."
+        )
+
+    def reference(key):
+        bits = data.get(f"reference_{key}")
+        if _missing_reference(bits):
+            bits = data.get(f"coexisting_{key}")
+            if _missing_reference(bits):
+                raise ValueError(
+                    f"Supply reference_{key} or coexisting_{key} decoded from the input image."
+                )
+        return bits
+
     result = compare_bits(
-        data["decoded_a"], data["reference_a"], data["decoded_b"], data["reference_b"]
+        data["decoded_a"], reference("a"), data["decoded_b"], reference("b")
     )
     print(json.dumps(asdict(result)))
 
@@ -128,7 +136,12 @@ def main(argv=None):
     )
 
     compare = commands.add_parser("compare", help="Compare decoded and reference bits")
-    compare.add_argument("--bits", type=Path, required=True, help="Path to a JSON file")
+    compare.add_argument(
+        "--bits",
+        type=Path,
+        required=True,
+        help="JSON with decoded_a/b and either reference_a/b or coexisting_a/b for each method",
+    )
 
     for command, description in [
         ("reconstruct", "Estimate the intermediate image for both watermark decoders"),

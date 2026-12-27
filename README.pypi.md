@@ -26,10 +26,10 @@ from markorder import load_order_model
 
 model = load_order_model(device="auto")
 
-def infer(path, decode_a, message_a, decode_b, message_b):
+def infer(path, decode_a, decode_b, message_a=None, message_b=None):
     return model.predict_order(path, decode_a, message_a, decode_b, message_b)
 ~~~
 
-Each decoder accepts a uint8 RGB array shaped `(256, 256, 3)` and returns a one-dimensional binary vector. Supply the decoders and reference messages separately.
+Each decoder accepts a uint8 RGB array shaped `(256, 256, 3)` and returns a one-dimensional binary vector. Supply each original embedded message if known. For each omitted or blank message, MarkOrder decodes the corresponding reference from the original doubly watermarked image.
 
 MarkOrder uses DINOv3. The package and checkpoint archive include the [DINOv3 license](https://github.com/charles335cs/MarkOrder/blob/main/LICENSES/DINOv3.md).

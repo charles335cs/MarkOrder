@@ -2,7 +2,7 @@
 
 [English](../README.md) · [中文](../README.zh-CN.md) · [Weights](../weights/README.md)
 
-MarkOrder uses a single checkpoint to reconstruct the intermediate image for all pairs of watermark methods. The reconstruction step needs only the final image. A decision between A and B also requires the two decoders and their reference messages. The decoders and messages are supplied by the caller.
+MarkOrder uses a single checkpoint to reconstruct the intermediate image for all pairs of watermark methods. Reconstruction needs only the final image. To infer the order, supply both watermark decoders. The original embedded messages are optional.
 
 ## Reconstruct an image
 
@@ -28,17 +28,32 @@ The [interaction model](../markorder/order/__init__.py) combines DINOv3 and pixe
 
 ## Python API
 
-Pass each decoder as a callable that accepts one `uint8` NumPy array of shape `(256, 256, 3)` in RGB order and returns a one-dimensional sequence of bits. A wrapper can handle decoder-specific preprocessing, keys or thresholds. Both decoders receive identical pixels in independent arrays.
+Pass each decoder as a callable that accepts one `uint8` NumPy array of shape `(256, 256, 3)` in RGB order and returns a one-dimensional sequence of bits. A wrapper can handle decoder-specific preprocessing, keys or thresholds.
+
+Choose the reference independently for each watermark. When you provide the original embedded bits, MarkOrder uses them directly. If you omit a message or pass `None`, a blank string or an empty one-dimensional vector, MarkOrder runs the corresponding decoder on the original doubly watermarked image to obtain that reference. A nonempty vector of all zeros is a valid message.
 
 ```python
 from markorder import download_weights, load_order_model
 
 model = load_order_model(download_weights(model="order"), device="auto")
 
-def infer(image_path, decode_a, message_a, decode_b, message_b):
-    result = model.predict_order(image_path, decode_a, message_a, decode_b, message_b)
-    return result.order, result.accuracy_a, result.accuracy_b
+# Only A's message is known. Decode B's reference from the input image.
+result = model.predict_order(
+    path, decoder_a=decode_a, decoder_b=decode_b, reference_a=message_a
+)
+print(result.order, result.accuracy_a, result.accuracy_b)
 ```
+
+The positional form supports all four cases.
+
+| Available messages | Call |
+| --- | --- |
+| Both | `model.predict_order(path, decode_a, message_a, decode_b, message_b)` |
+| A only | `model.predict_order(path, decode_a, message_a, decode_b, None)` |
+| B only | `model.predict_order(path, decode_a, None, decode_b, message_b)` |
+| Neither | `model.predict_order(path, decode_a, decode_b)` |
+
+In every case, both decoders receive independent copies of the same reconstructed image. MarkOrder compares each decoded message with its own reference and predicts that the watermark with higher bit accuracy was embedded first. Nonempty references must be binary and match their respective decoder output lengths.
 
 To use only the reconstruction step with tensors, supply a uint8 RGB batch in B × 3 × 256 × 256 order. The output has the same shape and dtype.
 
@@ -53,14 +68,16 @@ The model computes `(input.float() - second).round().clamp(0, 255)` and converts
 
 ## Compare external decoder results
 
-If the two decoders run outside Python, decode the same `intermediate.png` once with each decoder. Save their outputs and the respective reference messages locally as `bits.json`. This small example uses illustrative bit strings.
+The `compare` command takes bits only. Save the decoder outputs from `intermediate.png` as `decoded_a` and `decoded_b` in `bits.json`. Supply known messages as `reference_a` and `reference_b`. For any missing, null or blank reference, run that decoder on the original doubly watermarked image and include its output as `coexisting_a` or `coexisting_b`. A supplied reference takes precedence.
+
+This example uses A's original message and B's decoded reference.
 
 ```json
 {
   "decoded_a": "1101",
   "reference_a": "1100",
   "decoded_b": "01",
-  "reference_b": "00"
+  "coexisting_b": "00"
 }
 ```
 
@@ -68,6 +85,6 @@ If the two decoders run outside Python, decode the same `intermediate.png` once 
 python -m markorder compare --bits bits.json
 ```
 
-The example gives A an accuracy of 0.75 and B an accuracy of 0.50, so the decision is `A->B`. The same function is available as `markorder.compare_bits(decoded_a, reference_a, decoded_b, reference_b)`. Each decoded vector must match its own reference length. The methods may have different message lengths.
+The example gives `A->B`. The low-level function `markorder.compare_bits(decoded_a, reference_a, decoded_b, reference_b)` expects both references to be resolved before comparison. Each decoded vector must match its own reference length. The methods may have different message lengths.
 
 The comparison uses integer cross products of matching bit counts and message lengths. Higher accuracy means earlier embedding. The [COCO and DIV2K benchmarks](../benchmarks/README.md) score a sample as correct when the first watermark has higher bit accuracy than the second.

@@ -2,7 +2,7 @@
 
 [Download the model archive](https://github.com/charles335cs/MarkOrder/releases/latest/download/markorder-reconstruction.zip) · [Checksums](https://github.com/charles335cs/MarkOrder/releases/latest/download/SHA256SUMS.txt) · [Inference guide](../docs/order.md)
 
-The ZIP contains the full MarkOrder inference state dictionary and the [DINOv3 license](../LICENSES/DINOv3.md). A single checkpoint runs the backbone, cross-attention decoder, direction estimator, asymmetric interaction and residual selection. Supply your own candidate watermark decoders and reference messages for the final comparison.
+The ZIP contains the full MarkOrder inference state dictionary and the [DINOv3 license](../LICENSES/DINOv3.md). A single checkpoint runs the backbone, cross-attention decoder, direction estimator, asymmetric interaction and residual selection. Supply both candidate watermark decoders for the final comparison. The [Python interface](../docs/order.md#python-api) decodes any missing reference messages from the original doubly watermarked image.
 
 ```sh
 python -m markorder download --model order

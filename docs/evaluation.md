@@ -20,4 +20,4 @@ The first command prints order accuracy, order gap and AUROC. The second also sa
 
 ## Run on images
 
-For a single image, follow the [Python interface](order.md#python-api) to supply two decoders and the corresponding reference messages. For new benchmark runs, see the [manifests and codec interface](../benchmarks/README.md#run-on-original-images).
+For a single image, use the [Python interface](order.md#python-api) with both decoders and any known embedded messages. Missing references are decoded from the original doubly watermarked image. For new benchmark runs, see the [manifests and codec interface](../benchmarks/README.md#run-on-original-images).

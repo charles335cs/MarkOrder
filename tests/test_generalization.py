@@ -86,6 +86,37 @@ class GeneralizationTests(unittest.TestCase):
         )
         np.testing.assert_array_equal(counts, [[29] * 3, [255] * 3])
 
+    def test_coexisting_references_across_batches(self):
+        model = SimpleNamespace(
+            profile=SimpleNamespace(device="cpu"), reconstruct=lambda x: x - 1
+        )
+        images = np.full((65, 3, 3, 3), 7, dtype=np.uint8)
+        buffers = {"CIN": messages("CIN", 65), "MBRS": messages("MBRS", 65)}
+        calls = []
+
+        def decode(method, rgb):
+            value = int(rgb[0, 0, 0, 0])
+            calls.append((method, value))
+            rgb.fill(0)
+            bits = buffers[method][: len(rgb)]
+            bits.fill(0)
+            if value == 6:
+                bits[:, 0] = 1
+            return bits
+
+        codecs = SimpleNamespace(decode=decode)
+        counts = measure(model, codecs, images, ("CIN", "MBRS"))
+        np.testing.assert_array_equal(counts, [[29] * 65, [255] * 65])
+        self.assertTrue(np.all(images == 7))
+        self.assertEqual(calls.count(("CIN", 7)), 2)
+        self.assertEqual(calls.count(("MBRS", 7)), 2)
+        calls.clear()
+        refs = {"CIN": np.ones((65, 30), dtype=np.uint8)}
+        mixed = measure(model, codecs, images, ("CIN", "MBRS"), refs)
+        np.testing.assert_array_equal(mixed, [[1] * 65, [255] * 65])
+        self.assertNotIn(("CIN", 7), calls)
+        self.assertEqual(calls.count(("MBRS", 7)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

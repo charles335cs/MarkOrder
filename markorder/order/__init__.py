@@ -2,7 +2,7 @@
 
 import torch
 
-from ..decision import compare_bits
+from ..decision import _bits, _missing_reference, compare_bits
 from ..images import read_rgb
 from ..model import MarkOrder, _load
 from ..weights import verify
@@ -46,13 +46,33 @@ class OrderModel(MarkOrder):
         """Map a uint8 [B, 3, 256, 256] batch to the intermediate RGB images."""
         return subtract_second(y, self(y)[:, 1])
 
-    def predict_order(self, image, decoder_a, reference_a, decoder_b, reference_b):
-        """Decode an image path once per method. Each decoder gets uint8 HWC RGB."""
-        y = read_rgb(image).contiguous().unsqueeze(0).to(self.profile.device)
+    def predict_order(
+        self, image, decoder_a, reference_a=None, decoder_b=None, reference_b=None
+    ):
+        """Use each supplied message or decode its reference from the input image.
+
+        Both decoders take uint8 HWC RGB arrays. With no known messages, pass
+        predict_order(image, decoder_a, decoder_b) or name both decoders.
+        """
+        # Preserve the original alternating decoder, message argument order.
+        if decoder_b is None and callable(reference_a):
+            decoder_b, reference_a = reference_a, None
+        if not callable(decoder_a) or not callable(decoder_b):
+            raise TypeError("Both decoder_a and decoder_b must be callable.")
+
+        original = read_rgb(image)
+        coexisting = original.permute(1, 2, 0).numpy()
+        y = original.contiguous().unsqueeze(0).to(self.profile.device)
         mid = self.reconstruct(y)[0].permute(1, 2, 0).cpu().numpy()
-        # Isolate decoders that perform in-place preprocessing.
+
+        def decode(decoder, reference):
+            # A decoder may mutate its input or reuse its output buffer.
+            if _missing_reference(reference):
+                reference = _bits(decoder(coexisting.copy()))
+            return _bits(decoder(mid.copy())), reference
+
         return compare_bits(
-            decoder_a(mid.copy()), reference_a, decoder_b(mid.copy()), reference_b
+            *decode(decoder_a, reference_a), *decode(decoder_b, reference_b)
         )
 
 

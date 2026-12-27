@@ -7,7 +7,8 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
@@ -15,7 +16,7 @@ import torch
 from markorder import compare_bits, load_order_model
 from markorder.cli import main
 from markorder.images import read_rgb
-from markorder.order import subtract_second
+from markorder.order import OrderModel, subtract_second
 from markorder.weights import default_path, verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,62 @@ class OrderTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 compare_bits(invalid, "11", "1", "1")
 
+    def test_omitted_references_use_the_input_and_one_reconstruction(self):
+        pixels = read_rgb(IMAGE).permute(1, 2, 0).numpy()
+        model = SimpleNamespace(
+            profile=SimpleNamespace(device="cpu"),
+            reconstruct=Mock(side_effect=lambda y: 255 - y),
+        )
+        calls = []
+
+        def decoder(name, original, intermediate):
+            buffer = np.empty(len(original), dtype=np.uint8)
+
+            def read(image):
+                is_input = np.array_equal(image, pixels)
+                if not is_input:
+                    np.testing.assert_array_equal(image, 255 - pixels)
+                calls.append((name, is_input))
+                image.fill(0)
+                buffer[:] = original if is_input else intermediate
+                return buffer
+
+            return read
+
+        a = decoder("a", [0, 1], [1, 1])
+        b = decoder("b", [0, 0, 0, 0], [1, 0, 0, 0])
+        result = OrderModel.predict_order(model, IMAGE, a, b)
+        self.assertEqual(result, compare_bits("11", "01", "1000", "0000"))
+        self.assertCountEqual(
+            calls, [("a", True), ("b", True), ("a", False), ("b", False)]
+        )
+        model.reconstruct.assert_called_once()
+
+    def test_supplied_references_take_priority_independently(self):
+        model = SimpleNamespace(
+            profile=SimpleNamespace(device="cpu"), reconstruct=lambda y: y
+        )
+        for blank in (None, "", "  ", [], (), np.array([])):
+            with self.subTest(blank=blank):
+                a = Mock(return_value="10")
+                b = Mock(side_effect=["010", "011"])
+                result = OrderModel.predict_order(
+                    model, IMAGE, a, np.array([0, 0]), b, blank
+                )
+                self.assertEqual(result, compare_bits("10", "00", "011", "010"))
+                a.assert_called_once()
+                self.assertEqual(b.call_count, 2)
+
+        a = Mock(side_effect=["01", "11"])
+        b = Mock(return_value="00")
+        result = OrderModel.predict_order(
+            model, IMAGE, decoder_a=a, decoder_b=b, reference_b="00"
+        )
+        self.assertEqual(result, compare_bits("11", "01", "00", "00"))
+        b.assert_called_once()
+        with self.assertRaises(ValueError):
+            OrderModel.predict_order(model, IMAGE, b, "02", b, "00")
+
     def test_compare_cli(self):
         with tempfile.TemporaryDirectory() as directory:
             bits = Path(directory) / "bits.json"
@@ -64,6 +121,33 @@ class OrderTests(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 main(["compare", "--bits", str(bits)])
             self.assertIsNone(json.loads(output.getvalue())["order"])
+
+    def test_compare_cli_uses_external_input_decodes_only_for_missing_messages(self):
+        data = {
+            "decoded_a": "10",
+            "decoded_b": "11",
+            "coexisting_a": "10",
+            "coexisting_b": "00",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bits.json"
+            for refs, expected in [
+                ({}, "A->B"),
+                ({"reference_a": "01", "reference_b": "11"}, "B->A"),
+                ({"reference_a": "", "reference_b": "01"}, "A->B"),
+            ]:
+                path.write_text(json.dumps(data | refs))
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    main(["compare", "--bits", str(path)])
+                self.assertEqual(json.loads(output.getvalue())["order"], expected)
+            del data["coexisting_a"]
+            path.write_text(json.dumps(data))
+            with (
+                contextlib.redirect_stderr(io.StringIO()) as error,
+                self.assertRaises(SystemExit),
+            ):
+                main(["compare", "--bits", str(path)])
+            self.assertIn("coexisting_a", error.getvalue())
 
     def test_isolated_checkpoints(self):
         with patch.dict(

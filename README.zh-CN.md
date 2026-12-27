@@ -48,13 +48,31 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 重建图保存在 `runs/monarch/intermediate.png`。批量处理六张示例图时，用 `--manifest examples/test.csv` 替换 `--image` 及其路径，并指定一个新的输出目录。权重下载并校验后即可离线运行。
 
-完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。
+### 判断嵌入顺序
+
+通过 [Python 接口](docs/order.md#python-api) 提供两种水印的解码器。**两种水印的参考消息可以分别留空。** 已知原始嵌入消息时，直接传入即可。省略某条消息或传入 `None`、`""` 时，MarkOrder 会用对应的解码器从原始双水印共存图像中解码，将结果作为该水印的参考消息。
+
+```python
+from markorder import load_order_model
+
+model = load_order_model()
+path = "examples/test/monarch-1.png"
+
+# 两条消息均留空
+result = model.predict_order(path, decode_a, decode_b)
+
+# 已知两条原始嵌入消息时，改用下面这行
+# result = model.predict_order(path, decode_a, message_a, decode_b, message_b)
+print(result.order)
+```
+
+如果只提供一条原始消息，模型仅从共存图像中解码另一条。判序时，两个解码器对同一张重建中间图像解码，分别与各自的参考消息比较，比特准确率较高的水印判为先嵌入。
 
 [推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [泛化实验](benchmarks/README.md)
 
 ## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">COCO 与 DIV2K 泛化实验
 
-使用公开的判序模型测试 **13 种水印方法**，共 78 对组合、156 个嵌入方向。每个方向都使用同一批 **2,048 张 COCO test2017 图像**或 **900 张 DIV2K 图像**。已见和未见指水印方法是否参与过模型训练。
+使用公开的判序模型测试 **13 种水印方法**，共 78 对组合、156 个嵌入方向。每个方向都使用同一批 **2,048 张 COCO test2017 图像**或 **900 张 DIV2K 图像**。已见和未见指水印方法是否参与过模型训练。下表使用原始嵌入消息作为参考。
 
 | 方法组合 | 组合数 | COCO 判序准确率 ↑ | 差距 ↓ | AUROC ↑ | DIV2K 判序准确率 ↑ | 差距 ↓ | AUROC ↑ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

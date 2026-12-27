@@ -48,13 +48,31 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 Open `runs/monarch/intermediate.png` to inspect the reconstruction. To process all six samples, use `--manifest examples/test.csv` in place of `--image` and choose a fresh output directory.
 
-For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. The checkpoint runs offline once installed.
+### Infer the embedding order
+
+Supply the two watermark decoders through the [Python interface](docs/order.md#python-api). **Reference messages are optional for each watermark.** Pass the original embedded message when available. If you omit it or pass `None` or `""`, MarkOrder uses that watermark's decoder on the original doubly watermarked image to obtain its reference.
+
+```python
+from markorder import load_order_model
+
+model = load_order_model()
+path = "examples/test/monarch-1.png"
+
+# Without either message
+result = model.predict_order(path, decode_a, decode_b)
+
+# With both original messages, use this call instead
+# result = model.predict_order(path, decode_a, message_a, decode_b, message_b)
+print(result.order)
+```
+
+You can also supply just one message. Both decoders read the same reconstructed image, and the watermark with higher bit accuracy against its own reference is predicted to have been embedded first. The checkpoint runs offline once installed.
 
 [Inference guide](docs/order.md) · [Model weights and checksums](weights/README.md) · [Evaluation protocol](benchmarks/README.md)
 
 ## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Generalization on COCO and DIV2K
 
-We evaluated the released order model on **13 watermarking methods**. Each of the 78 pairs was tested in both directions on the same **2,048 COCO test2017 images** or **900 DIV2K images** per direction. Seen and unseen refer to watermarking methods.
+We evaluated the released order model on **13 watermarking methods**. Each of the 78 pairs was tested in both directions on the same **2,048 COCO test2017 images** or **900 DIV2K images** per direction. Seen and unseen refer to watermarking methods. The results below use the original embedded messages as references.
 
 | Method pairs | Pairs | COCO Acc. ↑ | Gap (pp) ↓ | AUROC ↑ | DIV2K Acc. ↑ | Gap (pp) ↓ | AUROC ↑ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -12,6 +12,17 @@ class OrderDecision:
     order: str | None
 
 
+def _missing_reference(bits):
+    """Treat blank inputs as missing without testing the truth of a bit array."""
+    if bits is None:
+        return True
+    if isinstance(bits, str):
+        return not bits.strip()
+    if isinstance(bits, (list, tuple)):
+        return len(bits) == 0
+    return getattr(bits, "shape", None) == (0,)
+
+
 def _bits(bits):
     if isinstance(bits, str):
         if bits and set(bits) <= {"0", "1"}:

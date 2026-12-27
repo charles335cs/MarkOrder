@@ -18,7 +18,7 @@ python -m benchmarks.evaluate --output runs/recomputed
 
 The first command prints the group metrics. The second also writes the three CSV tables for each dataset. Add `--dataset coco` or `--dataset div2k` to select one. The [evaluation code](evaluate.py) checks the image IDs, method order, dimensions and message lengths before scoring.
 
-Each `counts.npz` contains three arrays accessible with `numpy.load(path, allow_pickle=False)`.
+The archived results use the original embedded messages as references. Each archived `counts.npz` contains three arrays accessible with `numpy.load(path, allow_pickle=False)`.
 
 | Array | Shape | Meaning |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Provide an importable adapter module with two functions. The example commands us
 | Function | Inputs | Return value |
 | --- | --- | --- |
 | `encode(method, images, bits)` | Method name, RGB batch, binary payloads | RGB batch of the same shape and type |
-| `decode(method, images)` | Method name, reconstructed RGB batch | Binary array shaped `(batch, message_length)` |
+| `decode(method, images)` | Method name, doubly watermarked or reconstructed RGB batch | Binary array shaped `(batch, message_length)` |
 
 RGB batches are uint8 NumPy arrays shaped `(batch, 256, 256, 3)`. Method names, payload lengths and synthetic message seeds are listed in [protocol.py](protocol.py). Each method reuses a bank of 512 messages in manifest order. DIV2K image 0801 continues at zero-based message index 288. The [embedding seeds](embedding_seeds.csv) specify the input in each row and the method applied to it in each column.
 
@@ -72,4 +72,6 @@ python -m benchmarks.run --dataset div2k --images /data/div2k --adapters my_code
 python -m benchmarks.evaluate --input runs/new
 ```
 
-Each run creates a new dataset subdirectory containing `counts.npz` and the three CSV tables. The [runner](run.py) uses one MarkOrder forward pass per image. External codec implementations, settings, checkpoints and numerical precision can affect fresh inference. Use the archived counts for exact reproduction of the published tables.
+The runner uses the original messages as references by default (`--reference embedded`). Add `--reference coexisting` to a `benchmarks.run` command to decode both references from each doubly watermarked image. In both modes the same payloads are used for embedding and both watermarks are scored on the same reconstructed image.
+
+Each run creates a new dataset subdirectory containing `counts.npz` and the three CSV tables. New archives record the selected mode in an additional `reference` field. The [runner](run.py) uses one MarkOrder forward pass per image. External codec implementations, settings, checkpoints and numerical precision can affect fresh inference. Use the archived counts for exact reproduction of the published tables.
