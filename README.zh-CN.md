@@ -67,3 +67,15 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 安装 NumPy 后，在仓库根目录运行 `python -m benchmarks.evaluate`，即可使用公开的逐图匹配比特数复算上表。
 
 [评测说明与数据](benchmarks/README.md) · [COCO 热力图](benchmarks/coco/heatmap.png) · [DIV2K 热力图](benchmarks/div2k/heatmap.png) · [COCO 各组合结果](benchmarks/coco/pairs.csv) · [DIV2K 各组合结果](benchmarks/div2k/pairs.csv)
+
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">定性结果
+
+<p align="center">
+  <a href="docs/assets/figure-7.png"><img src="docs/assets/figure-7.png" width="100%" alt="图 7。COCO 和 DIV2K 的示例按双已见、单未见和双未见分组。每组相邻两列展示同一张底图上两种相反的水印嵌入顺序。"></a>
+</p>
+
+**图 7.** 在（a）COCO 和（b）DIV2K 上，对比两种嵌入顺序下第二道水印的真实残差与预测残差。最后两行分别给出两个解码器在重建中间图像上的比特准确率（%）和模型预测的嵌入顺序。
+
+<p align="center">
+  <a href="docs/assets/figure-7.pdf">查看矢量 PDF</a> &nbsp;·&nbsp; <a href="docs/assets/figure-7.png">查看高清 PNG</a>
+</p>

@@ -67,3 +67,15 @@ Order accuracy measures how often the first watermark has higher bit accuracy on
 Run `python -m benchmarks.evaluate` from the repository root with NumPy to recompute the table from the published per-image bit counts.
 
 [Protocol and data](benchmarks/README.md) · [COCO heatmap](benchmarks/coco/heatmap.png) · [DIV2K heatmap](benchmarks/div2k/heatmap.png) · [COCO pairs](benchmarks/coco/pairs.csv) · [DIV2K pairs](benchmarks/div2k/pairs.csv)
+
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Qualitative results
+
+<p align="center">
+  <a href="docs/assets/figure-7.png"><img src="docs/assets/figure-7.png" width="100%" alt="Figure 7. COCO and DIV2K examples grouped by seen and unseen methods. Adjacent columns show the same image with the two watermarks embedded in opposite orders."></a>
+</p>
+
+**Figure 7.** For each embedding order, the figure compares the true and predicted residuals of the second watermark on (a) COCO and (b) DIV2K. The bottom rows show both decoders’ bit accuracies (%) on the reconstructed image and the predicted order.
+
+<p align="center">
+  <a href="docs/assets/figure-7.pdf">Vector PDF</a> &nbsp;·&nbsp; <a href="docs/assets/figure-7.png">Full-resolution PNG</a>
+</p>
