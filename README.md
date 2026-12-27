@@ -61,7 +61,6 @@ We evaluated the released order model on **13 watermarking methods**. Each of th
 | Seen–Seen | 45 | 91.21% | 5.83 | 0.9513 | 88.84% | 8.55 | 0.9334 |
 | Seen–Unseen | 30 | 68.24% | 57.09 | 0.7534 | 66.62% | 57.20 | 0.7315 |
 | Unseen–Unseen | 3 | 55.88% | 45.26 | 0.5672 | 52.54% | 41.30 | 0.5330 |
-| **All** | **78** | **81.02%** | **27.06** | **0.8604** | **78.90%** | **28.52** | **0.8403** |
 
 Order accuracy measures how often the first watermark has higher bit accuracy on the reconstructed image. Gap is the mean absolute difference between the two directions of each pair. AUROC is averaged across pairs.
 
