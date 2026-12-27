@@ -2,7 +2,7 @@
   <img src="docs/assets/markorder.svg" alt="MarkOrder" width="100%">
 </p>
 
-<p align="center"><strong>Which watermark was embedded first?</strong></p>
+<p align="center"><strong>One Image, Two Watermarks -- Who Watermarked It First?</strong></p>
 
 <p align="center">
   <a href="#quick-start"><img src="docs/assets/start.svg" alt="" width="24" align="absmiddle">&nbsp;<strong>Quick&nbsp;start</strong></a>&emsp;
