@@ -7,9 +7,9 @@ markorder download --model order
 markorder reconstruct --image photo.png --output runs/photo
 ~~~
 
-Open `runs/photo/intermediate.png` to inspect the reconstruction. The [reconstruction checkpoint](https://github.com/charles335cs/MarkOrder/releases/latest) installs separately from the legacy model.
+Open `runs/photo/intermediate.png` to inspect the reconstruction. The [reconstruction checkpoint](https://github.com/charles335cs/MarkOrder/releases/latest) installs separately from the residual matching model.
 
-## Original residual benchmark
+## Residual matching benchmark
 
 Estimate the two watermark residuals of a **single 256 × 256 RGB image**, in embedding order. You only need the final image. The first and second outputs represent estimated changes in RGB pixel values. The model does not identify the watermarking methods or decode messages.
 

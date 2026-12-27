@@ -50,7 +50,7 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。
 
-[推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [旧版残差评测](docs/evaluation.md)
+[推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [残差匹配评测](docs/evaluation.md)
 
 ## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">COCO 与 DIV2K 泛化实验
 
@@ -69,9 +69,9 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 [评测说明与数据](benchmarks/README.md) · [COCO 热力图](benchmarks/coco/heatmap.png) · [DIV2K 热力图](benchmarks/div2k/heatmap.png) · [COCO 各组合结果](benchmarks/coco/pairs.csv) · [DIV2K 各组合结果](benchmarks/div2k/pairs.csv)
 
-## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">旧版残差预测示例
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">残差匹配示例
 
-以下示例和分数来自旧版模型，使用真实残差和余弦相似度。具体评分方式见[旧版评测协议](docs/evaluation.md)。
+残差匹配模型分别预测两道水印的残差。评测时计算预测残差与真实残差的余弦相似度，具体评分方式见[残差匹配评测协议](docs/evaluation.md)。
 
 | 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -83,7 +83,7 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 [查看全部六个示例和实际嵌入顺序](examples/README.md) · [示例清单](examples/test.csv) · [参考热图](examples/reference)
 
-## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">旧版残差评测结果
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">残差匹配评测结果
 
 我们在同一批 512 张 COCO test2017 图像上，用同一份模型权重测试了 21 对水印方法。每对方法都测试了两个嵌入方向。上方的公开示例独立于这组基准测试。
 
@@ -106,13 +106,13 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 [汇总表](results/benchmark.csv) · [逐图匹配分差](results/per_image.csv) · [评测协议](docs/evaluation.md)
 
-### 运行旧版残差评测
+### 运行残差匹配评测
 
 使用 Python 3.10 或更高版本，并按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。
 
 ```bash
 python -m pip install .
-markorder download --model legacy
+markorder download
 markorder infer --image photo.png --output runs/photo
 ```
 

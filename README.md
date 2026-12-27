@@ -50,7 +50,7 @@ Open `runs/monarch/intermediate.png` to inspect the reconstruction. To process a
 
 For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. The checkpoint runs offline once installed.
 
-[Inference guide](docs/order.md) · [Model weights and checksums](weights/README.md) · [Legacy benchmark](docs/evaluation.md)
+[Inference guide](docs/order.md) · [Model weights and checksums](weights/README.md) · [Residual matching benchmark](docs/evaluation.md)
 
 ## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Generalization on COCO and DIV2K
 
@@ -69,9 +69,9 @@ Run `python -m benchmarks.evaluate` from the repository root with NumPy to recom
 
 [Protocol and data](benchmarks/README.md) · [COCO heatmap](benchmarks/coco/heatmap.png) · [DIV2K heatmap](benchmarks/div2k/heatmap.png) · [COCO pairs](benchmarks/coco/pairs.csv) · [DIV2K pairs](benchmarks/div2k/pairs.csv)
 
-## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples from the original residual benchmark
+## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Residual matching examples
 
-The examples and scores below use the original checkpoint and reference residuals. See the [original evaluation protocol](docs/evaluation.md) for the cosine similarity metric.
+The residual matching checkpoint estimates both residuals. The [evaluation protocol](docs/evaluation.md) compares them with reference residuals using cosine similarity.
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |
@@ -83,7 +83,7 @@ The first two maps share a color scale. **Residual change** shows the mean absol
 
 [View all six examples and their embedding orders](examples/README.md) · [Sample CSV](examples/test.csv) · [Reference maps](examples/reference)
 
-## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Original residual benchmark
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Residual matching benchmark
 
 We tested both embedding orders for each pair on the same 512 COCO test2017 photographs. One checkpoint handles all 21 pairs. The public examples above are separate from this benchmark.
 
@@ -106,13 +106,13 @@ The evaluator compares the signed residuals with the actual RGB changes using me
 
 [Benchmark CSV](results/benchmark.csv) · [Per-image margins](results/per_image.csv) · [Evaluation protocol](docs/evaluation.md)
 
-### Run the original residual benchmark
+### Run the residual matching benchmark
 
 Use Python 3.10 or newer and a compatible PyTorch build. Inference runs on CPU or a CUDA device with bfloat16 support.
 
 ```bash
 python -m pip install .
-markorder download --model legacy
+markorder download
 markorder infer --image photo.png --output runs/photo
 ```
 

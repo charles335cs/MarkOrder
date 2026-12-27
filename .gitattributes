@@ -3,3 +3,4 @@
 *.jpg binary
 *.pdf binary
 *.npz binary
+.git_archival.txt export-subst

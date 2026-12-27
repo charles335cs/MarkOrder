@@ -1,6 +1,6 @@
 # Building the Python package
 
-Run the following from a clean checkout. The package name and distribution version live in [pyproject.toml](../pyproject.toml). Runtime dependencies come from [requirements.txt](../requirements.txt). [README.pypi.md](../README.pypi.md) supplies the project description with absolute links.
+Run the following from a clean checkout. The build reads the package configuration from [pyproject.toml](../pyproject.toml) and derives the package identifier from Git. Runtime dependencies come from [requirements.txt](../requirements.txt). [README.pypi.md](../README.pypi.md) supplies the project description with absolute links.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -10,7 +10,7 @@ python -m build
 python -m twine check --strict dist/*
 ~~~
 
-The test suite skips checkpoint-dependent checks when the corresponding weights are missing. To exercise both inference paths, run `python -m markorder download --model order` and `python -m markorder download --model legacy` before running the tests.
+The test suite skips checkpoint-dependent checks when the corresponding weights are missing. To exercise both inference paths, run `python -m markorder download --model order` and `python -m markorder download` before running the tests.
 
 Use a fresh output directory for every build. The build produces a source distribution and a universal Python wheel. Both checkpoints stay on [GitHub Releases](https://github.com/charles335cs/MarkOrder/releases). Both distributions include the DINOv3 license.
 

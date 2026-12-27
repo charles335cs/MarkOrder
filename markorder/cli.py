@@ -20,9 +20,10 @@ def _weights_option(parser):
 def _weight_options(parser):
     parser.add_argument(
         "--model",
-        choices=["legacy", "order"],
-        default="legacy",
-        help="Use order for reconstruct, legacy for infer (default: legacy).",
+        type=lambda name: "residual" if name == "legacy" else name,
+        choices=["residual", "order"],
+        default="residual",
+        help="Use order for reconstruct or residual for infer (default).",
     )
     _weights_option(parser)
 
@@ -131,7 +132,7 @@ def main(argv=None):
 
     for command, description in [
         ("reconstruct", "Estimate the intermediate image for both watermark decoders"),
-        ("infer", "Estimate two residuals for the legacy benchmark"),
+        ("infer", "Estimate two residuals for the residual matching benchmark"),
     ]:
         infer = commands.add_parser(command, help=description)
         source = infer.add_mutually_exclusive_group(required=True)

@@ -21,7 +21,7 @@ class Checkpoint(NamedTuple):
     url: str
 
 
-def default_path(model="legacy"):
+def default_path(model="residual"):
     """Use a configured checkpoint, a source checkout or the per-user cache."""
     filename = checkpoint(model).filename
     variable = "MARKORDER_ORDER_WEIGHTS" if model == "order" else "MARKORDER_WEIGHTS"
@@ -30,9 +30,21 @@ def default_path(model="legacy"):
         return Path(override).expanduser()
     root = Path(__file__).resolve().parents[1]
     if (root / "infer.py").is_file() and (root / "weights" / "README.md").is_file():
-        return root / "weights" / filename
-    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return cache / "markorder" / filename
+        folder = root / "weights"
+    else:
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+        folder = cache / "markorder"
+    target = folder / filename
+    # Reuse an existing installation only if its contents match exactly.
+    if model == "order" and not target.exists():
+        for path in folder.glob("markorder-*.pt"):
+            if (
+                path.is_file()
+                and path.stat().st_size == ORDER.size
+                and _sha256(path) == ORDER.checksum
+            ):
+                return path
+    return target
 
 
 CHECKSUM = "e5846e646c9479560bf6995e684853ad8fece40737a922d37f22a794de47f80b"
@@ -42,28 +54,36 @@ ZIP_CHECKSUM = "6f419532a32266ab96d4c84989def5397044a8acc420f48ca93a46ce7ce47ed3
 URL = "https://github.com/charles335cs/MarkOrder/releases/download/weights/" + ARCHIVE
 
 
+PIP_ARCHIVE_SHA256 = "a78c6a119b75b18293ad1babc09baed1072bb76799c38c3d777318204857faa9"
 ORDER = Checkpoint(
-    "markorder-0.2.0.pt",
+    "markorder-reconstruction.pt",
     515_792_599,
     "c565fa2811f48df53db6fa76ca9443cb73e952ac40bc03444ddaa45a27ada533",
-    "a78c6a119b75b18293ad1babc09baed1072bb76799c38c3d777318204857faa9",
-    # Pin the asset so a later release cannot change the verified download.
-    "https://api.github.com/repos/charles335cs/MarkOrder/releases/assets/939944914",
+    "ed9bcb44c2214a26c4f2d7ff166b76c8c879edfb0ff8458fb2cb52d94b3c8747",
+    "https://api.github.com/repos/charles335cs/MarkOrder/releases/assets/950445280",
 )
 
 
 def checkpoint(model):
     if model == "order":
         return ORDER
-    if model == "legacy":
+    if model in ("residual", "legacy"):
         return Checkpoint("markorder.pt", SIZE, CHECKSUM, ZIP_CHECKSUM, URL)
     raise ValueError(f"Unknown model {model!r}")
+
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 DEFAULT = default_path()
 
 
-def verify(path=None, *, model="legacy"):
+def verify(path=None, *, model="residual"):
     """Return the path of a checkpoint matching the expected size and SHA-256."""
     spec = checkpoint(model)
     path = default_path(model) if path is None else Path(path).expanduser()
@@ -75,11 +95,7 @@ def verify(path=None, *, model="legacy"):
         raise ValueError(
             f"Unexpected checkpoint size for {path}. Expected {spec.size} bytes for {model}."
         )
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    if digest.hexdigest() != spec.checksum:
+    if _sha256(path) != spec.checksum:
         raise ValueError(
             f"Checkpoint SHA-256 mismatch for {path}. Check the file or download it again."
         )
@@ -115,7 +131,7 @@ def _download(target, url):
             time.sleep(2**attempt)
 
 
-def download_weights(archive=None, *, weights=None, model="legacy"):
+def download_weights(archive=None, *, weights=None, model="residual"):
     """Install from GitHub or a local ZIP. Verify existing files without replacing them."""
     spec = checkpoint(model)
     target = default_path(model) if weights is None else Path(weights).expanduser()
@@ -130,17 +146,19 @@ def download_weights(archive=None, *, weights=None, model="legacy"):
             archive = tmp / "download.zip"
             print(f"Downloading {spec.url}", flush=True)
             _download(archive, spec.url)
-        digest = hashlib.sha256()
-        with archive.open("rb") as stream:
-            for data in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(data)
-        if digest.hexdigest() != spec.archive_checksum:
+        digest = _sha256(archive)
+        pip_archive = model == "order" and digest == PIP_ARCHIVE_SHA256
+        if digest != spec.archive_checksum and not pip_archive:
             raise ValueError(
                 "Archive SHA-256 mismatch. Download the official model archive again."
             )
         candidate = tmp / "extracted.pt"
         with zipfile.ZipFile(archive) as z:
-            item = z.getinfo("weights/" + spec.filename)
+            if pip_archive:
+                # The packaged installer uses the same tensors under its own filename.
+                (item,) = [i for i in z.infolist() if i.filename.endswith(".pt")]
+            else:
+                item = z.getinfo("weights/" + spec.filename)
             if item.file_size != spec.size:
                 raise ValueError("Incorrect checkpoint size.")
             with z.open(item) as src, candidate.open("xb") as dest:

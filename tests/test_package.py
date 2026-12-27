@@ -96,6 +96,67 @@ class PackageTests(unittest.TestCase):
                 download_weights(archive, weights=output)
             self.assertFalse(output.exists())
 
+    def test_order_archives_share_a_verified_checkpoint(self):
+        data = b"shared checkpoint"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "source.zip"
+            packaged = root / "package.zip"
+            with zipfile.ZipFile(source, "w") as z:
+                z.writestr("weights/" + weights.ORDER.filename, data)
+            with zipfile.ZipFile(packaged, "w") as z:
+                z.writestr("weights/markorder-package.pt", data)
+            spec = weights.ORDER._replace(
+                size=len(data),
+                checksum=hashlib.sha256(data).hexdigest(),
+                archive_checksum=hashlib.sha256(source.read_bytes()).hexdigest(),
+            )
+            with (
+                patch.object(weights, "ORDER", spec),
+                patch.object(
+                    weights,
+                    "PIP_ARCHIVE_SHA256",
+                    hashlib.sha256(packaged.read_bytes()).hexdigest(),
+                ),
+            ):
+                for archive in (source, packaged):
+                    target = root / archive.stem / spec.filename
+                    download_weights(archive, model="order", weights=target)
+                    self.assertEqual(target.read_bytes(), data)
+                with self.assertRaisesRegex(ValueError, "Archive SHA-256"):
+                    download_weights(
+                        packaged, model="residual", weights=root / "invalid.pt"
+                    )
+
+    def test_reuse_order_checkpoint_by_content(self):
+        data = b"verified"
+        spec = weights.ORDER._replace(
+            size=len(data), checksum=hashlib.sha256(data).hexdigest()
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cached = root / "markorder" / "markorder-package.pt"
+            cached.parent.mkdir()
+            cached.write_bytes(b"mismatch")
+            with (
+                patch.object(
+                    weights, "__file__", str(root / "lib" / "markorder" / "weights.py")
+                ),
+                patch.object(weights, "ORDER", spec),
+                patch.dict(
+                    os.environ,
+                    {"MARKORDER_ORDER_WEIGHTS": "", "XDG_CACHE_HOME": folder},
+                ),
+                patch.object(
+                    weights, "_download", side_effect=AssertionError("offline")
+                ),
+            ):
+                self.assertEqual(
+                    weights.default_path("order"), cached.parent / spec.filename
+                )
+                cached.write_bytes(data)
+                self.assertEqual(download_weights(model="order"), cached)
+
     def test_summary_command(self):
         capture = io.StringIO()
         csv_path = ROOT / "results" / "per_image.csv"

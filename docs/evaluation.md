@@ -1,6 +1,6 @@
-# Original residual benchmark
+# Residual matching benchmark
 
-This page documents the original `infer` command and cosine scoring protocol. For the current model, see [intermediate reconstruction and decoder-based order inference](order.md).
+This page documents the `infer` command and cosine scoring protocol. For `reconstruct`, see [intermediate reconstruction and decoder-based order inference](order.md).
 
 [English](../README.md) · [中文](../README.zh-CN.md) · [Examples](../examples/README.md) · [Weights](../weights/README.md)
 
@@ -23,7 +23,7 @@ The two estimates share $C$ and can look almost identical. The model fixes the R
 Use an 8-bit RGB image at exactly 256 × 256 pixels, preferably a lossless PNG. Resizing, clipping, palette conversion and JPEG recompression can change the features used by the model. The loader checks the decoded mode and dimensions and performs no automatic resizing. Use a new output directory for each run.
 
 ~~~bash
-python -m markorder download --model legacy
+python -m markorder download
 python infer.py --image examples/test/monarch-1.png --output runs/monarch --device cpu
 ~~~
 
@@ -109,4 +109,4 @@ python tools/summarize.py --by pair
 python tools/summarize.py --by direction
 ~~~
 
-The public sample gallery is separate from this benchmark. Full-image reruns would require the original image triplets. This release includes only the aggregate measurements and per-image margins for the benchmark.
+The public sample gallery is separate from this benchmark. Full-image reruns would require the original image triplets. The repository includes only the aggregate measurements and per-image margins for the benchmark.

@@ -46,7 +46,7 @@ class MarkOrder(nn.Module):
 
     @torch.inference_mode()
     def forward(self, y):
-        """Legacy residual benchmark with a fixed difference magnitude."""
+        """Residual matching benchmark with a fixed difference magnitude."""
         total, direction, _, _, _ = self._features(y)
         delta = direction * rms(total) * 0.09
         return torch.stack([0.5 * (total - delta), 0.5 * (total + delta)], dim=1)
@@ -60,7 +60,7 @@ class MarkOrder(nn.Module):
 
 
 def load_model(weights=None, device="auto"):
-    """Load the original residual benchmark without network access."""
+    """Load the residual matching checkpoint without network access."""
     return _load(MarkOrder, verify(weights), device)
 
 
