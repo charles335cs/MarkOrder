@@ -48,13 +48,30 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 重建图保存在 `runs/monarch/intermediate.png`。批量处理六张示例图时，用 `--manifest examples/test.csv` 替换 `--image` 及其路径，并指定一个新的输出目录。权重下载并校验后即可离线运行。
 
-完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。分数相等时返回平局。
+完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。
 
 [推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [旧版残差评测](docs/evaluation.md)
 
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">COCO 与 DIV2K 泛化实验
+
+使用公开的判序模型测试 **13 种水印方法**，共 78 对组合、156 个嵌入方向。每个方向都使用同一批 **2,048 张 COCO test2017 图像**或 **900 张 DIV2K 图像**。已见和未见指水印方法是否参与过模型训练。
+
+| 方法组合 | 组合数 | COCO 判序准确率 ↑ | 差距 ↓ | AUROC ↑ | DIV2K 判序准确率 ↑ | 差距 ↓ | AUROC ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 双已见 | 45 | 91.21% | 5.83 | 0.9513 | 88.84% | 8.55 | 0.9334 |
+| 单未见 | 30 | 68.24% | 57.09 | 0.7534 | 66.62% | 57.20 | 0.7315 |
+| 双未见 | 3 | 55.88% | 45.26 | 0.5672 | 52.54% | 41.30 | 0.5330 |
+| **全部** | **78** | **81.02%** | **27.06** | **0.8604** | **78.90%** | **28.52** | **0.8403** |
+
+在重建的中间图像上，先嵌入水印的比特准确率高于后嵌入水印时，判序正确。差距为各组合正反序准确率之差的绝对值取平均，单位为百分点。AUROC 先按组合计算，再取平均。
+
+安装 NumPy 后，在仓库根目录运行 `python -m benchmarks.evaluate`，即可使用公开的逐图匹配比特数复算上表。
+
+[评测说明与数据](benchmarks/README.md) · [COCO 热力图](benchmarks/coco/heatmap.png) · [DIV2K 热力图](benchmarks/div2k/heatmap.png) · [COCO 各组合结果](benchmarks/coco/pairs.csv) · [DIV2K 各组合结果](benchmarks/div2k/pairs.csv)
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">旧版残差预测示例
 
-以下示例热图和分数来自原始残差匹配评测。该评测使用真实残差和余弦相似度，平局计半分。基于解码结果的判序单独评测，平局计错。
+以下示例和分数来自旧版模型，使用真实残差和余弦相似度。具体评分方式见[旧版评测协议](docs/evaluation.md)。
 
 | 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -83,7 +100,7 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 - **已见方法**包括 CIN、RivaGan、SepMark、StegaStamp、TrustMark 和 WatermarkAnything。
 - **未见方法**包括 DWTDCT、MBRS、Robust-Wide 和 VINE。
 
-评测时，分别计算预测残差按原顺序、交换顺序与实际 RGB 变化匹配的平均余弦相似度。原顺序更高记 1 分，相等记 0.5 分，交换后更高记 0 分。两个嵌入方向的准确率可能不同。模型不预测水印算法名称。
+评测时，分别计算预测残差按原顺序、交换顺序与实际 RGB 变化匹配的平均余弦相似度。两个嵌入方向的准确率可能不同。模型不预测水印算法名称。
 
 </details>
 

@@ -14,6 +14,8 @@
 *.onnx
 *.npy
 *.npz
+!/benchmarks/coco/counts.npz
+!/benchmarks/div2k/counts.npz
 *.ckpt
 *.safetensors
 *.log

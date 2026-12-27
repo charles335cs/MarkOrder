@@ -48,13 +48,30 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 Open `runs/monarch/intermediate.png` to inspect the reconstruction. To process all six samples, use `--manifest examples/test.csv` in place of `--image` and choose a fresh output directory.
 
-For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. A tie returns no decision. The checkpoint runs offline once installed.
+For an order decision, supply your two decoders and reference messages through [the Python interface](docs/order.md#python-api). The higher bit accuracy identifies the earlier watermark. The checkpoint runs offline once installed.
 
 [Inference guide](docs/order.md) · [Model weights and checksums](weights/README.md) · [Legacy benchmark](docs/evaluation.md)
 
+## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">Generalization on COCO and DIV2K
+
+We evaluated the released order model on **13 watermarking methods**. Each of the 78 pairs was tested in both directions on the same **2,048 COCO test2017 images** or **900 DIV2K images** per direction. Seen and unseen refer to watermarking methods.
+
+| Method pairs | Pairs | COCO Acc. ↑ | Gap (pp) ↓ | AUROC ↑ | DIV2K Acc. ↑ | Gap (pp) ↓ | AUROC ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Seen–Seen | 45 | 91.21% | 5.83 | 0.9513 | 88.84% | 8.55 | 0.9334 |
+| Seen–Unseen | 30 | 68.24% | 57.09 | 0.7534 | 66.62% | 57.20 | 0.7315 |
+| Unseen–Unseen | 3 | 55.88% | 45.26 | 0.5672 | 52.54% | 41.30 | 0.5330 |
+| **All** | **78** | **81.02%** | **27.06** | **0.8604** | **78.90%** | **28.52** | **0.8403** |
+
+Order accuracy measures how often the first watermark has higher bit accuracy on the reconstructed image. Gap is the mean absolute difference between the two directions of each pair. AUROC is averaged across pairs.
+
+Run `python -m benchmarks.evaluate` from the repository root with NumPy to recompute the table from the published per-image bit counts.
+
+[Protocol and data](benchmarks/README.md) · [COCO heatmap](benchmarks/coco/heatmap.png) · [DIV2K heatmap](benchmarks/div2k/heatmap.png) · [COCO pairs](benchmarks/coco/pairs.csv) · [DIV2K pairs](benchmarks/div2k/pairs.csv)
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Visual samples from the original residual benchmark
 
-The heatmaps and scores below use the original checkpoint and reference residuals. The original cosine benchmark gives ties half credit. Decoder-based order evaluation counts ties as errors and is scored separately.
+The examples and scores below use the original checkpoint and reference residuals. See the [original evaluation protocol](docs/evaluation.md) for the cosine similarity metric.
 
 | Example&numsp;&numsp;&numsp;&numsp;&numsp; | Input image | First residual | Second residual | Residual change |
 | :--- | :---: | :---: | :---: | :---: |
@@ -83,7 +100,7 @@ We tested both embedding orders for each pair on the same 512 COCO test2017 phot
 - **Seen** — CIN, RivaGan, SepMark, StegaStamp, TrustMark, WatermarkAnything
 - **Unseen** — DWTDCT, MBRS, Robust-Wide, VINE
 
-The evaluator compares the signed residuals with the actual RGB changes using mean cosine similarity. The recorded order earns one point if it scores higher than the swapped order, half a point for a tie and zero otherwise. Accuracy can vary with the embedding direction. The model does not identify the watermarking methods.
+The evaluator compares the signed residuals with the actual RGB changes using mean cosine similarity. Accuracy can vary with the embedding direction. The model does not identify the watermarking methods.
 
 </details>
 
