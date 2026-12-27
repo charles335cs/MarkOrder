@@ -70,4 +70,4 @@ python -m markorder compare --bits bits.json
 
 The example gives A an accuracy of 0.75 and B an accuracy of 0.50, so the decision is `A->B`. The same function is available as `markorder.compare_bits(decoded_a, reference_a, decoded_b, reference_b)`. Each decoded vector must match its own reference length. The methods may have different message lengths.
 
-The comparison uses integer cross products of matching bit counts and message lengths. Higher accuracy means earlier embedding. The [COCO and DIV2K benchmarks](../benchmarks/README.md) score a sample as correct when the first watermark has higher bit accuracy than the second. The [residual matching benchmark](evaluation.md) uses reference residuals and a separate scoring rule.
+The comparison uses integer cross products of matching bit counts and message lengths. Higher accuracy means earlier embedding. The [COCO and DIV2K benchmarks](../benchmarks/README.md) score a sample as correct when the first watermark has higher bit accuracy than the second.

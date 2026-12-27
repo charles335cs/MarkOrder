@@ -1,4 +1,4 @@
-"""Recompute embedding-order accuracy from the published assignment margins."""
+"""Summarize embedding-order accuracy from a supplied CSV of margins."""
 
 import sys
 from pathlib import Path
@@ -11,5 +11,4 @@ from markorder.summary import aggregate
 __all__ = ["aggregate"]
 
 if __name__ == "__main__":
-    default = Path(__file__).resolve().parents[1] / "results" / "per_image.csv"
-    main(["summarize", "--csv", str(default), *sys.argv[1:]])
+    main(["summarize", *sys.argv[1:]])

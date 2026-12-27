@@ -48,7 +48,7 @@ For each method, bit accuracy is the number of matching bits divided by its own 
 - **Order Gap** is the absolute difference between the two directional accuracies for each pair, averaged over pairs in percentage points.
 - **AUROC** uses the score $s = \mathrm{Acc}_A - \mathrm{Acc}_B$ with a fixed method assignment. $A \rightarrow B$ is the positive class. For $B \rightarrow A$ the first-minus-second margin is negated to keep the score in the same orientation. We integrate each pair's ROC separately and average across pairs.
 
-The overall rows include all 78 pairs with equal weight. The [residual matching benchmark](../docs/evaluation.md) uses a separate checkpoint and protocol.
+The overall rows include all 78 pairs with equal weight.
 
 ## Run on original images
 

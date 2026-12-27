@@ -1,4 +1,4 @@
-"""Recompute embedding-order accuracy from the published assignment margins."""
+"""Summarize embedding-order accuracy from a supplied CSV of margins."""
 
 import csv
 from collections import defaultdict

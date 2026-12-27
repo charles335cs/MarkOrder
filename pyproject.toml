@@ -19,7 +19,7 @@ dynamic = ["dependencies", "version"]
 
 [project.urls]
 Homepage = "https://github.com/charles335cs/MarkOrder"
-Documentation = "https://github.com/charles335cs/MarkOrder/blob/main/docs/evaluation.md"
+Documentation = "https://github.com/charles335cs/MarkOrder/blob/main/docs/order.md"
 Examples = "https://github.com/charles335cs/MarkOrder/tree/main/examples"
 Weights = "https://github.com/charles335cs/MarkOrder/releases/latest"
 Issues = "https://github.com/charles335cs/MarkOrder/issues"

@@ -50,7 +50,7 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 
 完整判序需要自行提供两种水印的解码器和各自的参考消息。通过 [Python 接口](docs/order.md#python-api) 调用，比特准确率更高的水印判为先嵌入。
 
-[推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [残差匹配评测](docs/evaluation.md)
+[推理指南](docs/order.md) · [模型权重与校验值](weights/README.md) · [泛化实验](benchmarks/README.md)
 
 ## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">COCO 与 DIV2K 泛化实验
 
@@ -68,103 +68,3 @@ python -m markorder reconstruct --image examples/test/monarch-1.png --output run
 安装 NumPy 后，在仓库根目录运行 `python -m benchmarks.evaluate`，即可使用公开的逐图匹配比特数复算上表。
 
 [评测说明与数据](benchmarks/README.md) · [COCO 热力图](benchmarks/coco/heatmap.png) · [DIV2K 热力图](benchmarks/div2k/heatmap.png) · [COCO 各组合结果](benchmarks/coco/pairs.csv) · [DIV2K 各组合结果](benchmarks/div2k/pairs.csv)
-
-## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">残差匹配示例
-
-残差匹配模型分别预测两道水印的残差。评测时计算预测残差与真实残差的余弦相似度，具体评分方式见[残差匹配评测协议](docs/evaluation.md)。
-
-| 示&#8288;例&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | 输入的双水印图 | 先嵌入的残差 | 后嵌入的残差 | 残差变化 |
-| :--- | :---: | :---: | :---: | :---: |
-| **monarch-1** | <img src="examples/test/monarch-1.png" width="160" alt="双水印图 · monarch-1"> | <img src="examples/reference/monarch-1/first.png" width="160" alt="先嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/second.png" width="160" alt="后嵌入 · monarch-1"> | <img src="examples/reference/monarch-1/change.png" width="160" alt="残差变化 · monarch-1"> |
-| **lighthouse-1** | <img src="examples/test/lighthouse-1.png" width="160" alt="双水印图 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/first.png" width="160" alt="先嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/second.png" width="160" alt="后嵌入 · lighthouse-1"> | <img src="examples/reference/lighthouse-1/change.png" width="160" alt="残差变化 · lighthouse-1"> |
-| **fox-1** | <img src="examples/test/fox-1.png" width="160" alt="双水印图 · fox-1"> | <img src="examples/reference/fox-1/first.png" width="160" alt="先嵌入 · fox-1"> | <img src="examples/reference/fox-1/second.png" width="160" alt="后嵌入 · fox-1"> | <img src="examples/reference/fox-1/change.png" width="160" alt="残差变化 · fox-1"> |
-
-每行的两张残差图共用色阶。**残差变化**显示两次预测残差在 RGB 三个通道上的平均绝对差。每张变化图单独设置色阶，越亮表示该处差异越大。
-
-[查看全部六个示例和实际嵌入顺序](examples/README.md) · [示例清单](examples/test.csv) · [参考热图](examples/reference)
-
-## <img src="docs/assets/results.svg" alt="" align="absmiddle" width="34">残差匹配评测结果
-
-我们在同一批 512 张 COCO test2017 图像上，用同一份模型权重测试了 21 对水印方法。每对方法都测试了两个嵌入方向。上方的公开示例独立于这组基准测试。
-
-| 水印方法 | 组合数 | 测试图像数 | 判序准确率 ↑ |
-| :--- | ---: | ---: | :--- |
-| 双已见 | 15 | 15,360 | <img src="docs/assets/seen.svg" alt="" width="150">&ensp; **92.90%** |
-| 双未见 | 6 | 6,144 | <img src="docs/assets/unseen.svg" alt="" width="150">&ensp; **72.14%** |
-
-**已见**和**未见**指水印方法是否参与过训练。这 512 张测试底图均未用于模型开发。
-
-<details>
-<summary><strong>水印方法与评分规则</strong></summary>
-
-- **已见方法**包括 CIN、RivaGan、SepMark、StegaStamp、TrustMark 和 WatermarkAnything。
-- **未见方法**包括 DWTDCT、MBRS、Robust-Wide 和 VINE。
-
-评测时，分别计算预测残差按原顺序、交换顺序与实际 RGB 变化匹配的平均余弦相似度。两个嵌入方向的准确率可能不同。模型不预测水印算法名称。
-
-</details>
-
-[汇总表](results/benchmark.csv) · [逐图匹配分差](results/per_image.csv) · [评测协议](docs/evaluation.md)
-
-### 运行残差匹配评测
-
-使用 Python 3.10 或更高版本，并按设备安装对应的 PyTorch。支持 CPU 和具备 bfloat16 支持的 CUDA 设备。
-
-```bash
-python -m pip install .
-markorder download
-markorder infer --image photo.png --output runs/photo
-```
-
-把 `photo.png` 换成原尺寸为 **256 × 256 的 RGB 图像**，建议使用无损 PNG。每次运行请指定新的输出目录。使用 `--device cpu` 可指定 CPU 推理。
-
-[模型压缩包](https://github.com/charles335cs/MarkOrder/releases/tag/weights) 已包含 DINOv3 ViT-B/16 主干，首次下载并校验后即可离线推理。[权重路径与离线安装](weights/README.md)
-
-<details>
-<summary><strong>用 Python 读取残差</strong></summary>
-
-打开 `first.png` 和 `second.png` 查看热图。定量比较时请使用 `residuals.npz` 中的有符号 float32 数组。两组数组的形状均为 `(256, 256, 3)`，单位为 RGB 像素值。
-
-```python
-import numpy as np
-
-with np.load("runs/photo/residuals.npz") as data:
-    first, second = data["first"], data["second"]
-    change = np.abs(second - first).mean(axis=-1)
-```
-
-也可以[在 Python 中加载模型](docs/evaluation.md#python-api)，直接调用 `model.predict("photo.png")`。
-
-</details>
-
-<details>
-<summary><strong>从源码运行全部六个示例</strong></summary>
-
-```bash
-git clone https://github.com/charles335cs/MarkOrder.git
-cd MarkOrder
-python -m pip install -r requirements.txt
-python tools/download_weights.py
-python infer.py --image examples/test/monarch-1.png --output runs/first
-python infer.py --manifest examples/test.csv --output runs/gallery
-python evaluate.py --predictions runs/gallery
-```
-
-在仓库根目录运行 `python -m pip install .` 可以从源码安装命令行工具。如果已有权重文件，可以把环境变量 `MARKORDER_WEIGHTS` 设为它的绝对路径，或在推理时用 `--weights` 指定路径。
-
-</details>
-
-<details>
-<summary><strong>复核基准结果</strong></summary>
-
-在仓库根目录运行以下命令，根据已发布的逐图分差，分别统计整体、各组合和各嵌入方向的准确率。
-
-```bash
-python tools/summarize.py
-python tools/summarize.py --by pair
-python tools/summarize.py --by direction
-```
-
-如果要给新预测结果评分，还需提供原图和中间图。详见[自定义清单格式](docs/evaluation.md#score-a-new-set)。
-
-</details>

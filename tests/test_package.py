@@ -159,8 +159,13 @@ class PackageTests(unittest.TestCase):
 
     def test_summary_command(self):
         capture = io.StringIO()
-        csv_path = ROOT / "results" / "per_image.csv"
-        with contextlib.redirect_stdout(capture):
-            main(["summarize", "--csv", str(csv_path)])
-        self.assertIn("92.90%", capture.getvalue())
-        self.assertIn("72.14%", capture.getvalue())
+        with tempfile.TemporaryDirectory() as folder:
+            csv_path = Path(folder) / "margins.csv"
+            csv_path.write_text(
+                "split,first,second,margin\nDemo,A,B,0.25\nDemo,A,B,-0.25\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(capture):
+                main(["summarize", "--csv", str(csv_path)])
+        self.assertIn("Demo", capture.getvalue())
+        self.assertIn("50.00%", capture.getvalue())

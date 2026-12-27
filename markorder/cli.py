@@ -132,7 +132,7 @@ def main(argv=None):
 
     for command, description in [
         ("reconstruct", "Estimate the intermediate image for both watermark decoders"),
-        ("infer", "Estimate two residuals for the residual matching benchmark"),
+        ("infer", "Estimate two residuals from the input image"),
     ]:
         infer = commands.add_parser(command, help=description)
         source = infer.add_mutually_exclusive_group(required=True)
@@ -161,9 +161,11 @@ def main(argv=None):
     evaluate.add_argument("--device", choices=["cpu", "cuda"])
 
     summary = commands.add_parser(
-        "summarize", help="Summarize per-image benchmark margins"
+        "summarize", help="Summarize per-image margins from a CSV"
     )
-    summary.add_argument("--csv", type=Path, default=Path("results/per_image.csv"))
+    summary.add_argument(
+        "--csv", type=Path, required=True, help="Input CSV of per-image margins"
+    )
     summary.add_argument(
         "--by", choices=["split", "pair", "direction"], default="split"
     )

@@ -1,6 +1,5 @@
 """Offline checks. The CPU inference test runs once the weights are installed."""
 
-import csv
 import tempfile
 import unittest
 from pathlib import Path
@@ -73,22 +72,19 @@ class TestRelease(unittest.TestCase):
         self.assertEqual(margins(truth.flip(1), truth).item(), -1)
         self.assertEqual(margins(torch.ones_like(truth), truth).item(), 0)
 
-    def test_published_scores(self):
-        records = ROOT / "results/per_image.csv"
-        groups = aggregate(records)
-        with (ROOT / "results/benchmark.csv").open(encoding="utf8") as f:
-            for entry in csv.DictReader(f):
-                rows = groups[entry["split"]]
-                self.assertEqual(len(rows), int(entry["images"]))
-                self.assertEqual(rows.count(1), int(entry["correct"]))
-                self.assertEqual(rows.count(0.5), int(entry["ties"]))
-                self.assertEqual(
-                    f"{100 * sum(rows) / len(rows):.2f}", entry["accuracy_percent"]
-                )
-        self.assertEqual(len(aggregate(records, "pair")), 21)
-        directions = aggregate(records, "direction")
-        self.assertEqual(len(directions), 42)
-        self.assertEqual({len(rows) for rows in directions.values()}, {512})
+    def test_margin_grouping(self):
+        with tempfile.TemporaryDirectory() as folder:
+            records = Path(folder) / "margins.csv"
+            records.write_text(
+                "split,first,second,margin\n"
+                "Demo,A,B,0.75\nDemo,B,A,-0.2\nDemo,A,C,0.1\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(aggregate(records)["Demo"], [1, 0, 1])
+            self.assertEqual(aggregate(records, "pair")["Demo / A + B"], [1, 0])
+            directions = aggregate(records, "direction")
+            self.assertEqual(directions["Demo / A -> B"], [1])
+            self.assertEqual(directions["Demo / B -> A"], [0])
 
     @unittest.skipUnless(
         DEFAULT.is_file(), "Install the checkpoint for the inference check"

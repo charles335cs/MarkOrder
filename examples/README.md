@@ -1,6 +1,6 @@
 # Public examples
 
-[English](../README.md) · [中文](../README.zh-CN.md) · [Sample manifest](test.csv) · [Evaluation protocol](../docs/evaluation.md)
+[English](../README.md) · [中文](../README.zh-CN.md) · [Sample manifest](test.csv) · [Reconstruction guide](../docs/order.md)
 
 Each photograph appears twice. The two versions reverse the embedding order and reuse the same payload for each method. The order in this table is recorded ground truth. MarkOrder receives only the final image.
 
@@ -15,7 +15,7 @@ Each photograph appears twice. The two versions reverse the embedding order and 
 
 The first two residual maps in each row share a color scale. **Residual change** shows the mean absolute difference between the two signed estimates across the RGB channels. Each change map has its own scale. Brighter areas show larger differences.
 
-These examples are separate from the benchmark.
+The six examples are separate from the [COCO and DIV2K evaluation](../benchmarks/README.md).
 
 ## Files and attribution
 
