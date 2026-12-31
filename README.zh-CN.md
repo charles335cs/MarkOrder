@@ -88,7 +88,7 @@ print(result.order)
 
 ## <img src="docs/assets/robustness.svg" alt="" align="absmiddle" width="34">鲁棒性
 
-当两种水印方法都用于训练时，MarkOrder 对两次嵌入之间的 **JPEG 压缩、图像缩放和中心裁剪** 具有一定的鲁棒性。
+MarkOrder 对两次水印嵌入之间的 **JPEG 压缩、图像缩放和中心裁剪** 具有鲁棒性。
 
 | JPEG 压缩 | 图像缩放 | 中心裁剪 |
 | :---: | :---: | :---: |

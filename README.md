@@ -88,7 +88,7 @@ Run `python -m benchmarks.evaluate` from the repository root with NumPy to recom
 
 ## <img src="docs/assets/robustness.svg" alt="" align="absmiddle" width="34">Robustness
 
-For pairs of seen watermarking methods, MarkOrder shows robustness to **JPEG compression, resizing and center cropping** applied between the two embeddings.
+MarkOrder shows robustness to **JPEG compression, resizing and center cropping** applied between the two embeddings.
 
 | JPEG compression | Resizing | Center cropping |
 | :---: | :---: | :---: |
