@@ -16,14 +16,19 @@ def margins(dataset, archive):
         if data["ids"].tolist() != ids or not np.array_equal(data["orders"], ORDERS):
             raise ValueError(f"Image IDs or method order do not match {dataset}")
         counts = data["matches"]
-    if counts.shape != (len(ORDERS), 2, len(ids)) or counts.dtype.kind not in "iu":
+    return score_margins(counts, ORDERS, len(ids))
+
+
+def score_margins(counts, orders, n):
+    """Compare match fractions exactly, including for a subset of method pairs."""
+    if counts.shape != (len(orders), 2, n) or counts.dtype.kind not in "iu":
         raise ValueError("Expected two integer match counts per direction and image")
-    lengths = np.array([[PAYLOADS[a][0], PAYLOADS[b][0]] for a, b in ORDERS])
+    lengths = np.array([[PAYLOADS[a][0], PAYLOADS[b][0]] for a, b in orders])
     if np.any(counts < 0) or np.any(counts > lengths[:, :, None]):
         raise ValueError("Match count outside the message length")
     first, second = counts.astype(np.int64).transpose(1, 0, 2)
     delta = first * lengths[:, 1, None] - second * lengths[:, 0, None]
-    return dict(zip(ORDERS, delta))
+    return dict(zip(orders, delta))
 
 
 def auroc(positive, negative):
@@ -42,10 +47,16 @@ def group(a, b):
 
 def evaluate(dataset, archive):
     label, n = DATASETS[dataset]
-    scores = margins(dataset, archive)
+    return score_tables(label, n, margins(dataset, archive))
+
+
+def score_tables(label, n, scores, methods=METHODS, *, include_all=True):
+    """Use the protocol's A/B orientation even when given a subset of methods."""
     correct = {key: int(np.count_nonzero(v > 0)) for key, v in scores.items()}
     pairs = []
     for a, b in PAIRS:
+        if a not in methods or b not in methods:
+            continue
         ab, ba = correct[a, b], correct[b, a]
         # Use a fixed A-minus-B score in both directions for this ROC.
         auc = auroc(scores[a, b], -scores[b, a])
@@ -67,7 +78,11 @@ def evaluate(dataset, archive):
 
     summary = []
     for name in ("Seen-Seen", "Seen-Unseen", "Unseen-Unseen", "All"):
+        if name == "All" and not include_all:
+            continue
         rows = [r for r in pairs if name == "All" or r["group"] == name]
+        if not rows:
+            continue
         total = 2 * n * len(rows)
         hits = sum(r["AB_correct"] + r["BA_correct"] for r in rows)
         summary.append(
@@ -84,9 +99,9 @@ def evaluate(dataset, archive):
         )
 
     matrix = []
-    for a in METHODS:
+    for a in methods:
         row = {"First / second (%)": a}
-        for b in METHODS:
+        for b in methods:
             row[b] = "" if a == b else f"{100 * correct[a, b] / n:.2f}"
         matrix.append(row)
     return {"summary": summary, "pairs": pairs, "matrix": matrix}

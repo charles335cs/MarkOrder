@@ -86,6 +86,16 @@ print(result.order)
 
 [评测说明与数据](benchmarks/README.md) · [COCO 热力图](benchmarks/coco/heatmap.png) · [DIV2K 热力图](benchmarks/div2k/heatmap.png) · [COCO 各组合结果](benchmarks/coco/pairs.csv) · [DIV2K 各组合结果](benchmarks/div2k/pairs.csv)
 
+## <img src="docs/assets/robustness.svg" alt="" align="absmiddle" width="34">鲁棒性
+
+当两种水印方法都用于训练时，MarkOrder 对两次嵌入之间的 **JPEG 压缩、图像缩放和中心裁剪** 具有一定的鲁棒性。
+
+| JPEG 压缩 | 图像缩放 | 中心裁剪 |
+| :---: | :---: | :---: |
+| [![两次嵌入之间经过 JPEG 压缩的蝴蝶图](examples/robustness/monarch-jpeg50-between.png)](examples/robustness/monarch-jpeg50-between.png) | [![两次嵌入之间经过缩放的灯塔图](examples/robustness/lighthouse-resize50-between.png)](examples/robustness/lighthouse-resize50-between.png) | [![两次嵌入之间经过中心裁剪的狐狸图](examples/robustness/fox-crop70-between.png)](examples/robustness/fox-crop70-between.png) |
+
+[测试代码](benchmarks/robustness.py) · [运行说明](benchmarks/README.md#robustness) · [示例输入图](examples/robustness)
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">定性结果
 
 <p align="center">

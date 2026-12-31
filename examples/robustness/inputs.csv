@@ -1,0 +1,7 @@
+id,image,setting,condition,first,second
+monarch-jpeg50-between,monarch-jpeg50-between.png,between,jpeg50,SepMark,TrustMark
+monarch-jpeg50-after,monarch-jpeg50-after.png,after,jpeg50,SepMark,TrustMark
+lighthouse-resize50-between,lighthouse-resize50-between.png,between,resize50,MBRS,DWT-DCT
+lighthouse-resize50-after,lighthouse-resize50-after.png,after,resize50,MBRS,DWT-DCT
+fox-crop70-between,fox-crop70-between.png,between,crop70,RivaGAN,SepMark
+fox-crop70-after,fox-crop70-after.png,after,crop70,RivaGAN,SepMark

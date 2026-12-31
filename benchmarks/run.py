@@ -69,6 +69,17 @@ def _bit_batch(method, values, size):
     return bits
 
 
+def _reconstruct(model, batch):
+    """Keep the model's numerical settings separate from the external codecs."""
+    mm, conv = torch.backends.cuda.matmul, torch.backends.cudnn
+    saved = mm.allow_tf32, conv.allow_tf32, conv.benchmark
+    try:
+        mm.allow_tf32 = conv.allow_tf32 = conv.benchmark = False
+        return torch.cat([model.reconstruct(x) for x in batch.split(1)])
+    finally:
+        mm.allow_tf32, conv.allow_tf32, conv.benchmark = saved
+
+
 def measure(model, codecs, images, order, references=None):
     """Decode missing references from each method's own doubly watermarked input."""
     counts = np.empty((2, len(images)), dtype=np.int16)
@@ -76,7 +87,7 @@ def measure(model, codecs, images, order, references=None):
         s = slice(i, i + 64)
         batch = torch.from_numpy(images[s]).permute(0, 3, 1, 2).contiguous()
         batch = batch.to(model.profile.device)
-        mid = torch.cat([model.reconstruct(x) for x in batch.split(1)])
+        mid = _reconstruct(model, batch)
         rgb = mid.permute(0, 2, 3, 1).cpu().numpy()
         for j, method in enumerate(order):
             supplied = references.get(method) if references is not None else None

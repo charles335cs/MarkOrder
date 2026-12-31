@@ -86,6 +86,16 @@ Run `python -m benchmarks.evaluate` from the repository root with NumPy to recom
 
 [Protocol and data](benchmarks/README.md) · [COCO heatmap](benchmarks/coco/heatmap.png) · [DIV2K heatmap](benchmarks/div2k/heatmap.png) · [COCO pairs](benchmarks/coco/pairs.csv) · [DIV2K pairs](benchmarks/div2k/pairs.csv)
 
+## <img src="docs/assets/robustness.svg" alt="" align="absmiddle" width="34">Robustness
+
+For pairs of seen watermarking methods, MarkOrder shows robustness to **JPEG compression, resizing and center cropping** applied between the two embeddings.
+
+| JPEG compression | Resizing | Center cropping |
+| :---: | :---: | :---: |
+| [![Monarch butterfly, compressed between embeddings](examples/robustness/monarch-jpeg50-between.png)](examples/robustness/monarch-jpeg50-between.png) | [![Lighthouse, resized between embeddings](examples/robustness/lighthouse-resize50-between.png)](examples/robustness/lighthouse-resize50-between.png) | [![Fox, center-cropped between embeddings](examples/robustness/fox-crop70-between.png)](examples/robustness/fox-crop70-between.png) |
+
+[Test code](benchmarks/robustness.py) · [Run the benchmark](benchmarks/README.md#robustness) · [Example inputs](examples/robustness)
+
 ## <img src="docs/assets/samples.svg" alt="" align="absmiddle" width="34">Qualitative results
 
 <p align="center">

@@ -75,3 +75,24 @@ python -m benchmarks.evaluate --input runs/new
 The runner uses the original messages as references by default (`--reference embedded`). Add `--reference coexisting` to a `benchmarks.run` command to decode both references from each doubly watermarked image. In both modes the same payloads are used for embedding and both watermarks are scored on the same reconstructed image.
 
 Each run creates a new dataset subdirectory containing `counts.npz` and the three CSV tables. New archives record the selected mode in an additional `reference` field. The [runner](run.py) uses one MarkOrder forward pass per image. External codec implementations, settings, checkpoints and numerical precision can affect fresh inference. Use the archived counts for exact reproduction of the published tables.
+
+## Robustness
+
+The [sample inputs](../examples/robustness/inputs.csv) use the [public example photographs](../examples/README.md#files-and-attribution). With the order weights installed, run this command from the repository root to reconstruct the intermediate images without external codecs.
+
+```bash
+python -m markorder reconstruct --manifest examples/robustness/inputs.csv --output runs/robustness-examples
+```
+
+For the [order benchmark](robustness.py), supply the [codec adapter and image root](#run-on-original-images) described above. Replace `my_codecs` with your adapter module.
+
+```bash
+python -m pip install opencv-python-headless
+python -m benchmarks.robustness --images /data/coco --adapters my_codecs --setting between --output runs/robustness
+```
+
+The default `between` applies one transform to the first watermarked image before embedding the second watermark. Use `--setting after` to transform the double-watermarked image or `--setting both` for a paired comparison. Both directions use the same covers, original messages and unmodified MarkOrder checkpoint.
+
+- Select conditions with `--conditions jpeg70 resize75 crop80`. The suffix denotes JPEG quality, percentage of side length or percentage of area retained by a center crop. Resized and cropped inputs return to 256 × 256 with bicubic interpolation.
+- Use `--methods MBRS DWT-DCT` to select a pair and `--limit N` to use the first N covers. Omitting these options uses all methods and the full COCO manifest.
+- Add `--resume` to the same command to reuse completed directions. Keep the adapter and its weights unchanged. The runner writes match counts, `summary.csv` and `pairs.csv` to the local output directory.
